@@ -95,7 +95,7 @@ export function TruckFilterBar({
         <Input
           type="search"
           aria-label="Search trucks"
-          placeholder="Search truck number, driver, owner or phone"
+          placeholder="Name, number or phone"
           value={search}
           onChange={(e) => onSearch(e.target.value)}
         />

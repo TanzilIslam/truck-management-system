@@ -9,7 +9,7 @@ import { useSidebar } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 
 const ITEM = "flex flex-1 flex-col items-center justify-center gap-1 text-xs";
-const ACTIVE = "font-semibold text-foreground";
+const ACTIVE = "font-semibold text-primary";
 const INACTIVE = "text-muted-foreground";
 
 /** The phone menu. Form pages show their save buttons in its place. */

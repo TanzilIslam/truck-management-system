@@ -56,10 +56,10 @@ export default async function ChalanPage({ params }: PageProps<"/chalans/[id]">)
         <DetailsCard
           title="Price"
           rows={[
-            ["Charge", formatTaka(chalan.chargeAmount)],
-            ["Advance", formatTaka(chalan.advancedAmount)],
-            ["Commission", formatTaka(chalan.commissionAmount)],
-            ["Due", formatTaka(chalan.dueAmount)],
+            ["Charge", chalan.chargeAmount !== null && formatTaka(chalan.chargeAmount)],
+            ["Advance", chalan.advancedAmount !== null && formatTaka(chalan.advancedAmount)],
+            ["Commission", chalan.commissionAmount !== null && formatTaka(chalan.commissionAmount)],
+            ["Due", chalan.dueAmount !== null && formatTaka(chalan.dueAmount)],
           ]}
         />
         <DetailsCard

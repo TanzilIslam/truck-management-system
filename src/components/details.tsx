@@ -9,17 +9,25 @@ export function DetailsCard({
   title: string;
   rows: [label: string, value: ReactNode][];
 }) {
+  // Empty rows only make a small screen longer.
+  const filled = rows.filter(([, value]) => value);
+
   return (
     <Card>
       <CardHeader>
         <CardTitle>{title}</CardTitle>
       </CardHeader>
       <CardContent>
+        {filled.length === 0 && (
+          <p className="text-sm text-muted-foreground">Nothing added yet.</p>
+        )}
         <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-6 gap-y-2 text-sm">
-          {rows.map(([label, value]) => (
+          {filled.map(([label, value]) => (
             <div key={label} className="contents">
               <dt className="text-muted-foreground">{label}</dt>
-              <dd className="break-words">{value || "–"}</dd>
+              <dd className="min-w-0 break-words [&>a]:inline-flex [&>a]:items-center [&>a]:text-primary pointer-coarse:[&>a]:min-h-11">
+                {value}
+              </dd>
             </div>
           ))}
         </dl>

@@ -40,8 +40,8 @@ export async function saveClient(
   return { errors: null };
 }
 
+/** Does not refresh, because the page may belong to the deleted client. */
 export async function deleteClient(id: number) {
   await requireAdmin();
   await db.delete(clients).where(eq(clients.id, idSchema.parse(id)));
-  refresh();
 }

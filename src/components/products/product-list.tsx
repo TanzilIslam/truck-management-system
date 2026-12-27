@@ -8,7 +8,7 @@ import type { ProductItem } from "@/server/products";
 
 export function ProductList({ products }: { products: ProductItem[] }) {
   return (
-    <ul className="divide-y rounded-xl border">
+    <ul className="divide-y rounded-xl border bg-card">
       {products.map((product) => (
         <li key={product.id} className="flex items-center justify-between gap-3 px-4 py-2">
           <div className="text-sm">

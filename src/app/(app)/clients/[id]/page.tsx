@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { ChalanList } from "@/components/chalans/chalan-list";
 import { ClientDialog } from "@/components/clients/client-dialog";
+import { DeleteClientButton } from "@/components/clients/delete-client-button";
 import { EmptyList } from "@/components/empty-list";
 import { PageHeader } from "@/components/page-header";
 import { PhoneLink } from "@/components/phone-link";
@@ -24,16 +25,24 @@ export default async function ClientPage({ params }: PageProps<"/clients/[id]">)
     <div className="space-y-6">
       <div className="space-y-1 text-sm">
         <PageHeader title={client.clientName}>
-          <ClientDialog
-            client={client}
-            mokams={mokams}
-            trigger={
-              <Button variant="outline">
-                <PencilIcon />
-                Edit
-              </Button>
-            }
-          />
+          <div className="flex items-center gap-1 pointer-coarse:gap-3">
+            <ClientDialog
+              client={client}
+              mokams={mokams}
+              trigger={
+                <Button variant="outline">
+                  <PencilIcon />
+                  Edit
+                </Button>
+              }
+            />
+            <DeleteClientButton
+              id={client.id}
+              name={client.clientName}
+              chalanCount={chalans.length}
+              redirectTo="/clients"
+            />
+          </div>
         </PageHeader>
         <PhoneLink phone={client.clientPhoneNumber} />
         {client.clientAddress && <p>{client.clientAddress}</p>}

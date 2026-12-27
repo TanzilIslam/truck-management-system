@@ -20,7 +20,7 @@ export function TruckList({
   chalanId?: number;
 }) {
   return (
-    <ul className="divide-y rounded-xl border">
+    <ul className="divide-y rounded-xl border bg-card">
       {trucks.map((truck) => {
         const title = truckTitle(truck);
         return (
@@ -33,6 +33,7 @@ export function TruckList({
               <div className="md:space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <RowLink href={`/trucks/${truck.id}`}>{title}</RowLink>
+                  <Rating value={truck.rating} />
                   {!truck.isActive && <Badge variant="secondary">Inactive</Badge>}
                 </div>
                 <div className="hidden space-y-1 md:block">
@@ -45,7 +46,6 @@ export function TruckList({
               <div className="space-y-1">
                 {truck.truckNumber && <p>{truck.truckNumber}</p>}
                 <p className="text-muted-foreground">{formatSpecs(truck)}</p>
-                <Rating value={truck.rating} />
               </div>
             </div>
 
@@ -54,7 +54,7 @@ export function TruckList({
             </div>
 
             <div className="flex items-center gap-1 max-md:col-span-2 max-md:*:first:flex-1">
-              <TruckActions truck={truck} chalanId={chalanId} />
+              <TruckActions truck={truck} callStatus={truck.callStatus} chalanId={chalanId} />
               {/* On phones these are on the truck's own page. */}
               <div className="hidden md:flex">
                 <Button variant="ghost" size="icon" asChild>

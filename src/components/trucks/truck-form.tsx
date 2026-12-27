@@ -50,8 +50,9 @@ function PersonFields({
   errors: FieldErrors;
 }) {
   return (
-    <div className="grid gap-5 sm:grid-cols-2">
+    <div className="grid grid-cols-2 gap-x-4 gap-y-5">
       <TextField
+        className="col-span-2 sm:col-span-1"
         name={`${prefix}Name`}
         label="Name"
         errors={errors}
@@ -59,6 +60,7 @@ function PersonFields({
         onChange={(e) => onChange({ ...value, name: e.target.value })}
       />
       <TextField
+        className="col-span-2 sm:col-span-1"
         name={`${prefix}PhoneNumber`}
         label="Phone"
         type="tel"
@@ -72,7 +74,7 @@ function PersonFields({
         value={value}
         onChange={(place) => onChange({ ...value, ...place })}
       />
-      <Field className="sm:col-span-2">
+      <Field className="col-span-2">
         <FieldLabel htmlFor={`${prefix}Address`}>Address</FieldLabel>
         <Textarea
           id={`${prefix}Address`}
@@ -144,7 +146,7 @@ export function TruckForm({ truck }: { truck?: Truck }) {
         </CardHeader>
         <CardContent>
           <FieldGroup>
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-5">
               <TextField name="truckNumber" label="Truck number" errors={errors} defaultValue={truck?.truckNumber ?? ""} />
               <Field>
                 <FieldLabel htmlFor="truckType">Type</FieldLabel>
@@ -170,7 +172,7 @@ export function TruckForm({ truck }: { truck?: Truck }) {
               className="sm:grid-cols-4"
             />
 
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-5">
               <TextField name="truckCompany" label="Company" list="truck-companies" errors={errors} defaultValue={truck?.truckCompany ?? ""} />
               <TextField name="truckModel" label="Model" errors={errors} defaultValue={truck?.truckModel ?? ""} />
               <TextField name="truckColor" label="Body color" errors={errors} defaultValue={truck?.truckColor ?? ""} />

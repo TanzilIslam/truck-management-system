@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import {
   Card,
@@ -23,10 +24,10 @@ async function getTotals() {
     ]);
 
   return [
-    { label: "Trucks", value: truckCount },
-    { label: "Clients", value: clientCount },
-    { label: "Chalans", value: chalanCount },
-    { label: "Products", value: productCount },
+    { label: "Trucks", href: "/trucks?status=all", value: truckCount },
+    { label: "Clients", href: "/clients", value: clientCount },
+    { label: "Chalans", href: "/chalans", value: chalanCount },
+    { label: "Products", href: "/products", value: productCount },
   ];
 }
 
@@ -38,14 +39,16 @@ export default async function DashboardPage() {
       <h1 className="text-xl font-semibold">Dashboard</h1>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {totals.map((total) => (
-          <Card key={total.label}>
+          <Link key={total.label} href={total.href}>
+            <Card>
             <CardHeader>
               <CardDescription>{total.label}</CardDescription>
               <CardTitle className="text-2xl tabular-nums">
                 {total.value.toLocaleString("en")}
               </CardTitle>
             </CardHeader>
-          </Card>
+            </Card>
+          </Link>
         ))}
       </div>
     </div>

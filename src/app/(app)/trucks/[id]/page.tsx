@@ -8,14 +8,14 @@ import { DetailsCard } from "@/components/details";
 import { PhoneLink } from "@/components/phone-link";
 import { RowLink } from "@/components/row-link";
 import { CallHistory } from "@/components/trucks/call-history";
+import { CallStatusBadge } from "@/components/trucks/call-status-badge";
 import { DeleteTruckButton } from "@/components/trucks/delete-truck-button";
-import { LastCall } from "@/components/trucks/last-call";
 import { TruckActions } from "@/components/trucks/truck-actions";
 import { TruckPhotos } from "@/components/trucks/truck-photos";
 import { formatSpecs, Rating, truckTitle } from "@/components/trucks/truck-summary";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDestination } from "@/lib/chalan-text";
 import { formatDay } from "@/lib/dates";
 import { formatPlace } from "@/lib/place";
@@ -58,7 +58,7 @@ export default async function TruckPage({ params }: PageProps<"/trucks/[id]">) {
           <p className="text-sm text-muted-foreground">{formatSpecs(truck)}</p>
         </div>
         <div className="max-md:order-last max-md:w-full">
-          <TruckActions truck={truck} />
+          <TruckActions truck={truck} callStatus={callStatus} />
         </div>
         <div className="flex items-center gap-1 pointer-coarse:gap-3">
           <Button variant="outline" asChild>
@@ -76,9 +76,11 @@ export default async function TruckPage({ params }: PageProps<"/trucks/[id]">) {
           <Card>
             <CardHeader>
               <CardTitle>Calls</CardTitle>
+              <CardAction>
+                <CallStatusBadge status={callStatus} />
+              </CardAction>
             </CardHeader>
-            <CardContent className="space-y-3">
-              <LastCall call={calls[0] ?? null} status={callStatus} />
+            <CardContent>
               <CallHistory calls={calls} />
             </CardContent>
           </Card>

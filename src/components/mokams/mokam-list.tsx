@@ -18,7 +18,7 @@ export function MokamList({
   const productNames = new Map(products.map((p) => [p.id, p.productName]));
 
   return (
-    <ul className="divide-y rounded-xl border">
+    <ul className="divide-y rounded-xl border bg-card">
       {mokams.map((mokam) => {
         const name = mokam.name ?? "Unnamed mokam";
         const address = [mokam.address, formatPlace(mokam)].filter(Boolean).join(", ");

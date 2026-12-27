@@ -21,14 +21,14 @@ export function ChalanList({
   showClient?: boolean;
 }) {
   return (
-    <ul className="divide-y rounded-xl border">
+    <ul className="divide-y rounded-xl border bg-card">
       {rows.map(({ chalan, client, productName, truck }) => {
         const day = chalan.date ? formatDay(chalan.date) : "No date";
         const goods = [productName, chalan.quantity !== null && `${chalan.quantity} ton`];
         return (
           <li
             key={chalan.id}
-            className="relative grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 p-4 text-sm md:grid-cols-[1.1fr_1fr_1fr_12.5rem] md:items-center"
+            className="relative grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 p-4 text-sm max-md:pb-2 md:grid-cols-[1.1fr_1fr_1fr_12.5rem] md:items-center"
           >
             <div className="space-y-1">
               <RowLink href={`/chalans/${chalan.id}`}>

@@ -1,9 +1,10 @@
 "use client";
 
-import { PhoneCallIcon } from "lucide-react";
+import { MapPinIcon, PhoneCallIcon } from "lucide-react";
 import { useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { CallButton } from "@/components/phone-link";
 import { PlaceFields } from "@/components/place-fields";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,12 +23,23 @@ import { logCall } from "@/server/truck-actions";
 
 const NO_PLACE = { division: "", district: "" };
 
+const BHOLA = { division: "Barishal", district: "Bhola" };
+
+/**
+ * The call and log buttons. Calling also opens the log, so it is ready when
+ * coming back from the phone app.
+ */
 export function LogCallDialog({
   truckId,
   driverName,
+  phone,
+  callFirst,
 }: {
   truckId: string;
   driverName: string | null;
+  phone: string | null;
+  /** Makes calling the main button. */
+  callFirst: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [now, setNow] = useState("");
@@ -64,6 +76,11 @@ export function LogCallDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
+      <CallButton
+        phone={phone}
+        variant={callFirst ? "default" : "outline"}
+        onClick={() => onOpenChange(true)}
+      />
       <DialogTrigger asChild>
         <Button variant="outline">
           <PhoneCallIcon />
@@ -74,22 +91,22 @@ export function LogCallDialog({
         <DialogHeader>
           <DialogTitle>Log a call</DialogTitle>
           <DialogDescription>
-            {driverName ? `${driverName}. ` : ""}Leave the location empty if the driver
-            did not share it.
+            Where is {driverName ?? "the driver"} now? Leave it empty if they did not say.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit}>
           <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor="calledAt">Called at</FieldLabel>
-              <Input
-                id="calledAt"
-                name="calledAt"
-                type="datetime-local"
-                defaultValue={now}
-                required
-              />
-            </Field>
+            <Button
+              type="button"
+              variant={place.district === BHOLA.district ? "default" : "outline"}
+              aria-pressed={place.district === BHOLA.district}
+              onClick={() =>
+                setPlace(place.district === BHOLA.district ? NO_PLACE : BHOLA)
+              }
+            >
+              <MapPinIcon />
+              In Bhola
+            </Button>
             <div className="grid grid-cols-2 gap-4">
               <PlaceFields
                 divisionName="division"
@@ -109,6 +126,16 @@ export function LogCallDialog({
                 name="note"
                 maxLength={500}
                 placeholder="Free tomorrow, no answer…"
+              />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="calledAt">Called at</FieldLabel>
+              <Input
+                id="calledAt"
+                name="calledAt"
+                type="datetime-local"
+                defaultValue={now}
+                required
               />
             </Field>
             {error && <FieldError>{error}</FieldError>}

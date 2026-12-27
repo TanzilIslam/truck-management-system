@@ -8,11 +8,12 @@ export function TextField({
   name,
   label,
   errors,
+  className,
   ...props
 }: { name: string; label: string; errors: FieldErrors } & ComponentProps<typeof Input>) {
   const error = errors[name]?.[0];
   return (
-    <Field data-invalid={!!error}>
+    <Field className={className} data-invalid={!!error}>
       <FieldLabel htmlFor={name}>{label}</FieldLabel>
       <Input id={name} name={name} aria-invalid={!!error} {...props} />
       {error && <FieldError>{error}</FieldError>}

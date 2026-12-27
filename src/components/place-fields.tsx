@@ -49,7 +49,7 @@ export function PlaceFields({
           onChange={(e) => onChange({ ...value, district: e.target.value })}
         >
           <NativeSelectOption value="">
-            {value.division ? "Not set" : "Choose a division first"}
+            {value.division ? "Not set" : "Division first"}
           </NativeSelectOption>
           {/* Keeps a saved district that is not on the list. */}
           {value.district && !districts.includes(value.district) && (

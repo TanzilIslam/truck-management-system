@@ -1,7 +1,6 @@
 import { CallStatusBadge } from "@/components/trucks/call-status-badge";
 import type { CallStatus } from "@/lib/call-status";
 import { formatDaysAgo } from "@/lib/dates";
-import { formatPlace } from "@/lib/place";
 
 type Call = {
   calledAt: Date;
@@ -17,7 +16,7 @@ export function LastCall({ call, status }: { call: Call | null; status: CallStat
       <CallStatusBadge status={status} />
       {call ? (
         <p>
-          {[formatDaysAgo(call.calledAt), formatPlace(call)].filter(Boolean).join(" · ")}
+          {[formatDaysAgo(call.calledAt), call.area, call.district ?? call.division].filter(Boolean).join(" · ")}
         </p>
       ) : (
         <p className="text-muted-foreground">Never called</p>

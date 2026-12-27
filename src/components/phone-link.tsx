@@ -11,7 +11,7 @@ export function PhoneLink({ phone }: { phone: string | null }) {
   return (
     <a
       href={telUrl(phone)}
-      className="relative z-10 inline-flex items-center gap-1 text-blue-700 hover:underline pointer-coarse:min-h-11"
+      className="relative z-10 inline-flex items-center gap-1 text-primary hover:underline pointer-coarse:min-h-11"
     >
       <PhoneIcon className="size-3.5" />
       {phone}
@@ -23,14 +23,16 @@ export function PhoneLink({ phone }: { phone: string | null }) {
 export function CallButton({
   phone,
   variant,
+  onClick,
 }: {
   phone: string | null;
   variant?: "default" | "outline";
+  onClick?: () => void;
 }) {
   if (!phone) return null;
   return (
     <Button variant={variant} className="md:hidden" asChild>
-      <a href={telUrl(phone)}>
+      <a href={telUrl(phone)} onClick={onClick}>
         <PhoneIcon />
         Call
       </a>

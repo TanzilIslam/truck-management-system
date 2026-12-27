@@ -1,15 +1,16 @@
 "use client";
 
+import { PencilIcon } from "lucide-react";
 import { useState } from "react";
 
 import { ClientDialog } from "@/components/clients/client-dialog";
+import { DeleteClientButton } from "@/components/clients/delete-client-button";
 import { EmptyList } from "@/components/empty-list";
-import { PhoneLink } from "@/components/phone-link";
-import { RowActions } from "@/components/row-actions";
+import { CallButton, PhoneLink } from "@/components/phone-link";
 import { RowLink } from "@/components/row-link";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { plural } from "@/lib/plural";
-import { deleteClient } from "@/server/client-actions";
 import type { ClientItem } from "@/server/clients";
 import type { MokamItem } from "@/server/mokams";
 
@@ -41,7 +42,7 @@ export function ClientList({
       />
       {visible.length === 0 && <EmptyList title="No clients found" />}
       {visible.length > 0 && (
-        <ul className="divide-y rounded-xl border">
+        <ul className="divide-y rounded-xl border bg-card">
           {visible.map((client) => {
             const clientMokams = client.mokamIds
               .map((id) => mokamNames.get(id))
@@ -53,7 +54,7 @@ export function ClientList({
               >
                 <div className="space-y-1">
                   <RowLink href={`/clients/${client.id}`}>{client.clientName}</RowLink>
-                  <div>
+                  <div className="hidden md:block">
                     <PhoneLink phone={client.clientPhoneNumber} />
                   </div>
                   {client.clientAddress && (
@@ -69,18 +70,26 @@ export function ClientList({
                     <p className="text-muted-foreground">Mokams: {clientMokams.join(", ")}</p>
                   )}
                 </div>
-                <RowActions
-                  name={client.clientName}
-                  edit={(trigger) => (
-                    <ClientDialog client={client} mokams={mokams} trigger={trigger} />
-                  )}
-                  deleteDescription={
-                    client.chalanCount > 0
-                      ? `${plural(client.chalanCount, "chalan")} will stay, but no longer show this client. This can't be undone.`
-                      : "This can't be undone."
-                  }
-                  onDelete={() => deleteClient(client.id)}
-                />
+                <div className="relative z-10 flex items-center gap-1">
+                  <CallButton phone={client.clientPhoneNumber} variant="outline" />
+                  {/* On phones these are on the client's own page. */}
+                  <div className="hidden md:flex">
+                    <ClientDialog
+                      client={client}
+                      mokams={mokams}
+                      trigger={
+                        <Button variant="ghost" size="icon" aria-label={`Edit ${client.clientName}`}>
+                          <PencilIcon />
+                        </Button>
+                      }
+                    />
+                    <DeleteClientButton
+                      id={client.id}
+                      name={client.clientName}
+                      chalanCount={client.chalanCount}
+                    />
+                  </div>
+                </div>
               </li>
             );
           })}

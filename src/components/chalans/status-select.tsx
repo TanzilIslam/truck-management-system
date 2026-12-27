@@ -3,7 +3,7 @@
 import { useOptimistic, useTransition } from "react";
 import { toast } from "sonner";
 
-import { ChalanStatusBadge } from "@/components/chalans/chalan-status-badge";
+import { CHALAN_STATUS_STYLES, ChalanStatusBadge } from "@/components/chalans/chalan-status-badge";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { CHALAN_STATUSES } from "@/lib/options";
 import { setChalanStatus } from "@/server/chalan-actions";
@@ -39,6 +39,7 @@ export function StatusSelect({
   return (
     <NativeSelect
       aria-label="Status"
+      className={value ? CHALAN_STATUS_STYLES[value] : undefined}
       value={value ?? ""}
       disabled={pending}
       onChange={(e) => onChange(e.target.value as Status)}

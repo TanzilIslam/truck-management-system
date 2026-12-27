@@ -17,8 +17,8 @@ export default async function AppLayout({
   return (
     <SidebarProvider>
       <AppSidebar email={user.email} />
-      <SidebarInset>
-        <header className="hidden h-12 items-center border-b px-4 md:flex">
+      <SidebarInset className="bg-muted">
+        <header className="hidden h-12 items-center border-b bg-background px-4 md:flex">
           <SidebarTrigger />
         </header>
         <div className="flex-1 p-4 max-md:pb-20 md:p-6">{children}</div>
