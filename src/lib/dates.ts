@@ -53,7 +53,22 @@ export function formatDay(day: string) {
   return formatDate(fromDateTimeInput(`${day}T00:00`));
 }
 
+/** Without the year, such as "31 Jan". */
+export function formatDayShort(day: string) {
+  return formatDay(day).replace(/ \d{4}$/, "");
+}
+
+/** Calendar days from now until a day like "2026-01-31". Negative in the past. */
+export function daysUntil(day: string, now = new Date()) {
+  return dhakaDay(fromDateTimeInput(`${day}T00:00`)) - dhakaDay(now);
+}
+
+/** The day in Bangladesh this many days from now, as "2026-01-31". */
+export function dayFromNow(days: number) {
+  return toDateTimeInput(new Date(Date.now() + days * DAY_MS)).slice(0, 10);
+}
+
 /** Today in Bangladesh, as "2026-01-31". */
 export function today() {
-  return toDateTimeInput(new Date()).slice(0, 10);
+  return dayFromNow(0);
 }

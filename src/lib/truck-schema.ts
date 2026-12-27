@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import { fromDateTimeInput } from "@/lib/dates";
+import { LOCATION_FILTERS, NEAR_DIVISION } from "@/lib/call-status";
+import { daysUntil, fromDateTimeInput } from "@/lib/dates";
 import { emptyToNull, optionalDivision, optionalText } from "@/lib/form-schema";
 import { DIVISIONS } from "@/lib/geo";
 import { TRUCK_TYPES } from "@/lib/options";
@@ -43,7 +44,7 @@ export const truckSchema = z
     { path: ["driverName"], message: "Add a name or phone number for the driver or owner" },
   );
 
-export const callSchema = z.object({
+const callFields = z.object({
   calledAt: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "Choose a date and time")
@@ -53,8 +54,24 @@ export const callSchema = z.object({
   division: optionalDivision,
   district: optionalText(),
   area: optionalText(),
+  arrivesOn: z.preprocess(emptyToNull, z.iso.date("Choose a date").nullable()),
   note: optionalText(500),
 });
+
+const MAX_ARRIVAL_DAYS = 60;
+
+export const callSchema = callFields
+  // A driver who is already here has no arrival date.
+  .transform((call) => ({
+    ...call,
+    arrivesOn: call.division === NEAR_DIVISION ? null : call.arrivesOn,
+  }))
+  .refine((call) => !call.arrivesOn || daysUntil(call.arrivesOn, call.calledAt) >= 0, {
+    message: "The arrival can't be before the call",
+  })
+  .refine((call) => !call.arrivesOn || daysUntil(call.arrivesOn) <= MAX_ARRIVAL_DAYS, {
+    message: `The arrival must be within ${MAX_ARRIVAL_DAYS} days`,
+  });
 
 const param = <T extends z.ZodType>(schema: T) => schema.optional().catch(undefined);
 
@@ -68,8 +85,7 @@ export const truckFiltersSchema = z.object({
   rating: param(z.coerce.number().int().min(1).max(5)),
   status: z.enum(["active", "inactive", "all"]).catch("active"),
   sort: z.enum(["call", "newest", "rating"]).catch("call"),
-  /** Trucks whose driver was just called and is away from Bhola. */
-  away: z.enum(["hide", "show"]).catch("hide"),
+  location: z.enum(LOCATION_FILTERS).catch("call"),
   /** Set while choosing a truck for this chalan. */
   chalan: param(z.coerce.number().int().positive()),
   page: z.coerce.number().int().min(1).max(100_000).catch(1),

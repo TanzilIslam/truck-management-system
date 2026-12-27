@@ -19,7 +19,7 @@ import {
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NEAR_DIVISION } from "@/lib/call-status";
-import { toDateTimeInput } from "@/lib/dates";
+import { dayFromNow, toDateTimeInput } from "@/lib/dates";
 import { DIVISIONS } from "@/lib/geo";
 import { writeCookie } from "@/lib/truck-search";
 import { logCall } from "@/server/truck-actions";
@@ -35,6 +35,8 @@ const QUICK_PLACES = [
     district: "",
   })),
 ];
+
+const QUICK_ARRIVALS = ["Today", "Tomorrow", "2 days", "3 days"];
 
 /**
  * The call and log buttons. Calling also opens the log, so it is ready when
@@ -115,13 +117,16 @@ export function LogCallForm({
   onCloseAutoFocus?: (event: Event) => void;
 }) {
   const [place, setPlace] = useState(NO_PLACE);
+  const [arrivesOn, setArrivesOn] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+
+  const isNear = place.division === NEAR_DIVISION;
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    const isAway = place.division !== "" && place.division !== NEAR_DIVISION;
+    const isHidden = place.division !== "" && !isNear && arrivesOn === "";
     startTransition(async () => {
       try {
         const result = await logCall(truckId, formData);
@@ -130,7 +135,7 @@ export function LogCallForm({
           return;
         }
         toast.success(
-          isAway ? "Call saved. The truck is hidden from the list for now." : "Call saved",
+          isHidden ? "Call saved. The truck is hidden from the list for now." : "Call saved",
         );
         onDone();
       } catch {
@@ -177,6 +182,37 @@ export function LogCallForm({
               onChange={setPlace}
             />
           </div>
+          {!isNear && (
+            <Field>
+              <FieldLabel htmlFor="arrivesOn">Coming to Bhola</FieldLabel>
+              <div role="group" aria-label="Quick arrival" className="grid grid-cols-4 gap-2">
+                {QUICK_ARRIVALS.map((label, days) => {
+                  const day = dayFromNow(days);
+                  const selected = arrivesOn === day;
+                  return (
+                    <Button
+                      key={label}
+                      type="button"
+                      size="sm"
+                      className="px-1 text-xs"
+                      variant={selected ? "default" : "outline"}
+                      aria-pressed={selected}
+                      onClick={() => setArrivesOn(selected ? "" : day)}
+                    >
+                      {label}
+                    </Button>
+                  );
+                })}
+              </div>
+              <Input
+                id="arrivesOn"
+                name="arrivesOn"
+                type="date"
+                value={arrivesOn}
+                onChange={(e) => setArrivesOn(e.target.value)}
+              />
+            </Field>
+          )}
           <Field>
             <FieldLabel htmlFor="area">City or area</FieldLabel>
             <Input id="area" name="area" maxLength={200} />

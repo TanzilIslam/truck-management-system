@@ -5,7 +5,7 @@ import { Trash2Icon } from "lucide-react";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { Button } from "@/components/ui/button";
 import type { truckCalls } from "@/db/schema";
-import { formatDateTime } from "@/lib/dates";
+import { formatDateTime, formatDay } from "@/lib/dates";
 import { formatPlace } from "@/lib/place";
 import { deleteCall } from "@/server/truck-actions";
 
@@ -22,6 +22,7 @@ export function CallHistory({ calls }: { calls: (typeof truckCalls.$inferSelect)
             <p className={call.division || call.area ? undefined : "text-muted-foreground"}>
               {formatPlace(call) || "Location not shared"}
             </p>
+            {call.arrivesOn && <p>Coming to Bhola on {formatDay(call.arrivesOn)}</p>}
             {call.note && <p className="text-muted-foreground">{call.note}</p>}
           </div>
           <ConfirmDelete

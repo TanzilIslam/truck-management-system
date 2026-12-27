@@ -8,7 +8,7 @@ export type SavedSearch = Pick<
   "size" | "ton" | "type" | "rotation" | "rating"
 >;
 
-export const DEFAULTS = { status: "active", sort: "call", away: "hide" } as const;
+export const DEFAULTS = { status: "active", sort: "call", location: "call" } as const;
 
 export function toParams(values: Partial<TruckSearch>) {
   const params = new URLSearchParams();

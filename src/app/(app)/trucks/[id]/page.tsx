@@ -77,7 +77,7 @@ export default async function TruckPage({ params }: PageProps<"/trucks/[id]">) {
             <CardHeader>
               <CardTitle>Calls</CardTitle>
               <CardAction>
-                <CallStatusBadge status={callStatus} />
+                <CallStatusBadge status={callStatus} call={calls[0] ?? null} />
               </CardAction>
             </CardHeader>
             <CardContent>

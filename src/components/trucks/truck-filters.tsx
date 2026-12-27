@@ -4,9 +4,11 @@ import { useRouter } from "next/navigation";
 import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 
 import { FilterBar } from "@/components/filter-bar";
+import { LocationTabs } from "@/components/trucks/location-tabs";
 import { SavedSearches } from "@/components/trucks/saved-searches";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import type { LocationFilter } from "@/lib/call-status";
 import { DIVISIONS } from "@/lib/geo";
 import { TRUCK_TYPES } from "@/lib/options";
 import {
@@ -22,11 +24,13 @@ import {
 export function TruckFilterBar({
   filters,
   savedSearches,
+  counts,
   sizes,
   tons,
 }: {
   filters: TruckSearch;
   savedSearches: SavedSearch[];
+  counts: Record<LocationFilter, number>;
   sizes: number[];
   tons: number[];
 }) {
@@ -85,63 +89,69 @@ export function TruckFilterBar({
   );
 
   const activeCount = [...toParams(values).keys()].filter(
-    (key) => key !== "q" && key !== "chalan",
+    (key) => !["q", "chalan", "location"].includes(key),
   ).length;
 
   return (
-    <FilterBar
-      pending={pending}
-      activeCount={activeCount}
-      onClear={() => {
-        setSearch("");
-        apply({ ...DEFAULTS, chalan: values.chalan });
-      }}
-      search={
-        <Input
-          type="search"
-          aria-label="Search trucks"
-          placeholder="Name, number or phone"
-          value={search}
-          onChange={(e) => onSearch(e.target.value)}
+    <>
+      <FilterBar
+        pending={pending}
+        activeCount={activeCount}
+        onClear={() => {
+          setSearch("");
+          apply({ ...DEFAULTS, chalan: values.chalan });
+        }}
+        search={
+          <Input
+            type="search"
+            aria-label="Search trucks"
+            placeholder="Name, number or phone"
+            value={search}
+            onChange={(e) => onSearch(e.target.value)}
+          />
+        }
+        below={
+          <SavedSearches
+            searches={searches}
+            current={values}
+            onSelect={(saved) => {
+              setSearch("");
+              apply({ ...values, q: undefined, ...saved });
+            }}
+            onChange={onSearchesChange}
+          />
+        }
+      >
+        {select("size", "Any size", sizes.map((n) => [String(n), `${n} ft`]))}
+        {select("ton", "Any ton", tons.map((n) => [String(n), `${n} ton`]))}
+        {select("rotation", "Any rotation", DIVISIONS.map((d) => [d, d]))}
+        {select("type", "Any type", TRUCK_TYPES.map((t) => [t, t]))}
+        {select("rating", "Any rating", [
+          ["1", "Has a rating"],
+          ["2", "2+ stars"],
+          ["3", "3+ stars"],
+          ["4", "4+ stars"],
+          ["5", "5 stars"],
+        ])}
+        {select("status", "Status", [
+          ["active", "Active"],
+          ["inactive", "Inactive"],
+          ["all", "Active and inactive"],
+        ])}
+        {select("sort", "Sort", [
+          ["call", "Good to call first"],
+          ["newest", "Newest first"],
+          ["rating", "Best rating first"],
+        ])}
+      </FilterBar>
+      {/* A text search looks everywhere. */}
+      {!values.q && (
+        <LocationTabs
+          value={values.location}
+          counts={counts}
+          onChange={(location) => apply({ ...values, q: search.trim(), location })}
         />
-      }
-      below={
-        <SavedSearches
-          searches={searches}
-          current={values}
-          onSelect={(saved) => {
-            setSearch("");
-            apply({ ...values, q: undefined, ...saved });
-          }}
-          onChange={onSearchesChange}
-        />
-      }
-    >
-      {select("size", "Any size", sizes.map((n) => [String(n), `${n} ft`]))}
-      {select("ton", "Any ton", tons.map((n) => [String(n), `${n} ton`]))}
-      {select("rotation", "Any rotation", DIVISIONS.map((d) => [d, d]))}
-      {select("type", "Any type", TRUCK_TYPES.map((t) => [t, t]))}
-      {select("rating", "Any rating", [
-        ["1", "Has a rating"],
-        ["2", "2+ stars"],
-        ["3", "3+ stars"],
-        ["4", "4+ stars"],
-        ["5", "5 stars"],
-      ])}
-      {select("status", "Status", [
-        ["active", "Active"],
-        ["inactive", "Inactive"],
-        ["all", "Active and inactive"],
-      ])}
-      {select("sort", "Sort", [
-        ["call", "Good to call first"],
-        ["newest", "Newest first"],
-        ["rating", "Best rating first"],
-      ])}
-      {select("away", "Drivers away from Bhola", [
-        ["hide", "Hide if away"],
-        ["show", "Show if away"],
-      ])}
-    </FilterBar>
+      )}
+    </>
   );
 }

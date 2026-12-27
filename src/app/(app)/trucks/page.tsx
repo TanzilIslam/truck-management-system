@@ -8,9 +8,8 @@ import { Pagination } from "@/components/pagination";
 import { TruckFilterBar } from "@/components/trucks/truck-filters";
 import { TruckList } from "@/components/trucks/truck-list";
 import { Button } from "@/components/ui/button";
-import { plural } from "@/lib/plural";
 import { truckFiltersSchema } from "@/lib/truck-schema";
-import { searchKey, toUrl } from "@/lib/truck-search";
+import { searchKey } from "@/lib/truck-search";
 import { getSearchMemory } from "@/server/truck-search";
 import { getTruckFilterOptions, getTrucks } from "@/server/trucks";
 
@@ -23,7 +22,7 @@ export default async function TrucksPage({ searchParams }: PageProps<"/trucks">)
   if (Object.keys(query).length === 0 && lastUrl !== "/trucks") redirect(lastUrl);
 
   const { page: requestedPage, ...filters } = truckFiltersSchema.parse(query);
-  const [{ trucks, total, awayCount, hiddenCount, page, pageCount }, options] = await Promise.all([
+  const [{ trucks, total, counts, page, pageCount }, options] = await Promise.all([
     getTrucks({ ...filters, page: requestedPage }),
     getTruckFilterOptions(),
   ]);
@@ -45,22 +44,7 @@ export default async function TrucksPage({ searchParams }: PageProps<"/trucks">)
         </div>
       )}
 
-      <TruckFilterBar filters={filters} savedSearches={savedSearches} {...options} />
-
-      {awayCount > 0 && !filters.q && (
-        <p className="flex items-center justify-between gap-3 text-sm text-muted-foreground">
-          {plural(awayCount, "truck")} away from Bhola {hiddenCount > 0 ? "hidden" : "shown"}
-          <Button variant="outline" size="sm" asChild>
-            <Link
-              href={toUrl({ ...filters, away: hiddenCount > 0 ? "show" : "hide" })}
-              replace
-              scroll={false}
-            >
-              {hiddenCount > 0 ? "Show" : "Hide"}
-            </Link>
-          </Button>
-        </p>
-      )}
+      <TruckFilterBar filters={filters} savedSearches={savedSearches} counts={counts} {...options} />
 
       {trucks.length > 0 ? (
         <TruckList
@@ -73,7 +57,7 @@ export default async function TrucksPage({ searchParams }: PageProps<"/trucks">)
       ) : (
         <EmptyList
           title="No trucks found"
-          description="Try clearing the filters, or add a new truck."
+          description="Try another location or fewer filters."
         />
       )}
 

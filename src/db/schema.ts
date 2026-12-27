@@ -87,6 +87,8 @@ export const truckCalls = pgTable(
     division: text("division"),
     district: text("district"),
     area: text("area"),
+    // When a driver who is away said to be in Bhola.
+    arrivesOn: date("arrives_on"),
     note: text("note"),
   },
   (t) => [

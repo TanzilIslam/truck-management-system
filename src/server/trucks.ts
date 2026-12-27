@@ -15,7 +15,13 @@ import { z } from "zod";
 
 import { db } from "@/db";
 import { truckCalls, trucks } from "@/db/schema";
-import { getCallStatus, NEAR_DIVISION, RECENT_CALL_DAYS } from "@/lib/call-status";
+import {
+  getCallStatus,
+  NEAR_DIVISION,
+  RECENT_CALL_DAYS,
+  type CallStatus,
+  type LocationFilter,
+} from "@/lib/call-status";
 import { requireAdmin } from "@/lib/session";
 import type { TruckFilters } from "@/lib/truck-schema";
 
@@ -65,37 +71,52 @@ export async function getTrucks(filters: TruckFilters) {
     .limit(1)
     .as("last_call");
 
-  // The rules of getCallStatus() in SQL: good, then unknown, then skip. Among
-  // the good ones, drivers who just said they are near come first.
-  const callStatusOrder = sql<number>`case
-    when ${lastCall.calledAt} is null
-      or (now() at time zone 'Asia/Dhaka')::date
-        - (${lastCall.calledAt} at time zone 'Asia/Dhaka')::date > ${RECENT_CALL_DAYS} then 1
-    when ${lastCall.division} = ${NEAR_DIVISION} then 0
-    when ${lastCall.division} is null then 2
-    else 3 end`;
-  const isAway = sql`${callStatusOrder} = 3`;
+  // The rules of getCallStatus() in SQL.
+  const today = sql`(now() at time zone 'Asia/Dhaka')::date`;
+  const callStatus = sql<CallStatus>`case
+    when ${lastCall.calledAt} is null then 'good'
+    when ${today} - ${lastCall.arrivesOn} <= ${RECENT_CALL_DAYS} then 'coming'
+    when ${today} - (${lastCall.calledAt} at time zone 'Asia/Dhaka')::date
+      > ${RECENT_CALL_DAYS} then 'good'
+    when ${lastCall.division} is null then 'unknown'
+    when ${lastCall.division} = ${NEAR_DIVISION} then 'near'
+    else 'skip' end`;
+  const inLocation: Record<LocationFilter, SQL> = {
+    call: sql`${callStatus} <> 'skip'`,
+    near: sql`${callStatus} = 'near'`,
+    coming: sql`${callStatus} = 'coming'`,
+    away: sql`${callStatus} = 'skip'`,
+    all: sql`true`,
+  };
+  const countIn = (location: LocationFilter) =>
+    sql<number>`(count(*) filter (where ${inLocation[location]}))::int`;
 
   const [counts] = await db
     .select({
-      all: sql<number>`count(*)::int`,
-      away: sql<number>`(count(*) filter (where ${isAway}))::int`,
+      call: countIn("call"),
+      near: countIn("near"),
+      coming: countIn("coming"),
+      away: countIn("away"),
+      all: countIn("all"),
     })
     .from(trucks)
     .leftJoinLateral(lastCall, sql`true`)
     .where(where);
 
   // A search for one truck must find it, wherever it is.
-  const hideAway = filters.away === "hide" && !filters.q;
-  const hiddenCount = hideAway ? counts.away : 0;
-  const total = counts.all - hiddenCount;
+  const location = filters.q ? "all" : filters.location;
+  const total = counts[location];
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(filters.page, pageCount);
 
   const bestRating = sql`${trucks.rating} desc nulls last`;
   const orderBy = {
     newest: [],
-    call: [callStatusOrder, bestRating],
+    call: [
+      sql`array_position(array['near', 'coming', 'good', 'unknown', 'skip'], ${callStatus})`,
+      sql`case when ${callStatus} = 'coming' then ${lastCall.arrivesOn} end`,
+      bestRating,
+    ],
     rating: [bestRating],
   }[filters.sort];
 
@@ -119,20 +140,20 @@ export async function getTrucks(filters: TruckFilters) {
         division: lastCall.division,
         district: lastCall.district,
         area: lastCall.area,
+        arrivesOn: lastCall.arrivesOn,
         note: lastCall.note,
       },
     })
     .from(trucks)
     .leftJoinLateral(lastCall, sql`true`)
-    .where(hideAway ? and(where, sql`not ${isAway}`) : where)
+    .where(and(where, inLocation[location]))
     .orderBy(...orderBy, desc(trucks.createdAt), asc(trucks.id))
     .limit(PAGE_SIZE)
     .offset((page - 1) * PAGE_SIZE);
 
   return {
     total,
-    awayCount: counts.away,
-    hiddenCount,
+    counts,
     page,
     pageCount,
     trucks: rows.map((row) => ({

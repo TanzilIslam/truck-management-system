@@ -1,0 +1,1 @@
+ALTER TABLE "truck_calls" ADD COLUMN "arrives_on" date;
