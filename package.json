@@ -10,7 +10,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "admin:set": "tsx scripts/set-admin.ts"
+    "admin:set": "tsx scripts/set-admin.ts",
+    "migrate:old": "tsx scripts/migrate/index.ts"
   },
   "dependencies": {
     "@vercel/blob": "^3.0.1",
@@ -41,6 +42,7 @@
     "drizzle-kit": "^0.31.11",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "sharp": "0.35.6",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.16",
     "typescript": "^5"
