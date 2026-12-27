@@ -25,7 +25,7 @@ export default async function ClientPage({ params }: PageProps<"/clients/[id]">)
     <div className="space-y-6">
       <div className="space-y-1 text-sm">
         <PageHeader title={client.clientName}>
-          <div className="flex items-center gap-1 pointer-coarse:gap-3">
+          <div className="flex items-center gap-1 pointer-coarse:gap-2">
             <ClientDialog
               client={client}
               mokams={mokams}

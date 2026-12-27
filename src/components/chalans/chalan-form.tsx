@@ -107,7 +107,7 @@ export function ChalanForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6">
+    <form onSubmit={onSubmit} className="space-y-6 max-md:space-y-3">
       <Card>
         <CardHeader>
           <CardTitle>Truck</CardTitle>
@@ -147,7 +147,7 @@ export function ChalanForm({
         <CardHeader>
           <CardTitle>Order</CardTitle>
         </CardHeader>
-        <CardContent className="grid gap-5 sm:grid-cols-2">
+        <CardContent className="grid gap-5 max-md:gap-3 sm:grid-cols-2">
           <SelectField name="clientId" label="Client" emptyLabel="Not set" options={clients} defaultValue={chalan?.clientId} errors={errors} />
           <TextField name="date" label="Delivery date" type="date" errors={errors} value={date} onChange={(e) => setDate(e.target.value)} />
           <SelectField name="destination" label="Destination" emptyLabel="Choose a division" options={DIVISIONS.map((d) => ({ value: d, label: d }))} defaultValue={chalan?.destination} errors={errors} />
@@ -166,7 +166,7 @@ export function ChalanForm({
         <CardHeader>
           <CardTitle>Price (taka)</CardTitle>
         </CardHeader>
-        <CardContent className="grid grid-cols-2 gap-5 sm:grid-cols-4">
+        <CardContent className="grid grid-cols-2 gap-5 max-md:gap-3 sm:grid-cols-4">
           <TextField name="chargeAmount" label="Charge" type="number" min="0" errors={errors} defaultValue={chalan?.chargeAmount ?? ""} />
           <TextField name="advancedAmount" label="Advance" type="number" min="0" errors={errors} defaultValue={chalan?.advancedAmount ?? ""} />
           <TextField name="commissionAmount" label="Commission" type="number" min="0" errors={errors} defaultValue={chalan?.commissionAmount ?? ""} />

@@ -26,7 +26,7 @@ export default async function EditChalanPage({
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <h1 className="text-xl font-semibold">Edit chalan #{row.chalan.id}</h1>
+      <h1 className="text-lg md:text-xl font-semibold">Edit chalan #{row.chalan.id}</h1>
       <ChalanForm
         chalan={row.chalan}
         truck={truck}

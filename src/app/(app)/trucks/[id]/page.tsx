@@ -51,7 +51,7 @@ export default async function TruckPage({ params }: PageProps<"/trucks/[id]">) {
       <div className="flex flex-wrap items-center gap-x-1 gap-y-3">
         <div className="flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-xl font-semibold">{title}</h1>
+            <h1 className="text-lg md:text-xl font-semibold">{title}</h1>
             {!truck.isActive && <Badge variant="secondary">Inactive</Badge>}
             <Rating value={truck.rating} />
           </div>
@@ -60,7 +60,7 @@ export default async function TruckPage({ params }: PageProps<"/trucks/[id]">) {
         <div className="max-md:order-last max-md:w-full">
           <TruckActions truck={truck} callStatus={callStatus} />
         </div>
-        <div className="flex items-center gap-1 pointer-coarse:gap-3">
+        <div className="flex items-center gap-1 pointer-coarse:gap-2">
           <Button variant="outline" asChild>
             <Link href={`/trucks/${truck.id}/edit`}>
               <PencilIcon />

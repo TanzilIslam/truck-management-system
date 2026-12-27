@@ -29,7 +29,7 @@ export default async function TrucksPage({ searchParams }: PageProps<"/trucks">)
       </PageHeader>
 
       {filters.chalan && (
-        <div className="flex items-center justify-between gap-3 rounded-lg bg-blue-100 px-4 py-2 text-blue-900 text-sm">
+        <div className="flex items-center justify-between gap-3 rounded-lg bg-muted px-3 py-2 text-sm">
           <p>Choosing a truck for chalan #{filters.chalan}</p>
           <Button variant="outline" size="sm" asChild>
             <Link href={`/chalans/${filters.chalan}/edit`}>Cancel</Link>

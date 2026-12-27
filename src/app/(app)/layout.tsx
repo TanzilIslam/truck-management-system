@@ -17,11 +17,11 @@ export default async function AppLayout({
   return (
     <SidebarProvider>
       <AppSidebar email={user.email} />
-      <SidebarInset className="bg-muted">
+      <SidebarInset>
         <header className="hidden h-12 items-center border-b bg-background px-4 md:flex">
           <SidebarTrigger />
         </header>
-        <div className="flex-1 p-4 max-md:pb-20 md:p-6">{children}</div>
+        <div className="flex-1 p-4 max-md:pb-18 md:p-6">{children}</div>
       </SidebarInset>
       <BottomNav />
     </SidebarProvider>

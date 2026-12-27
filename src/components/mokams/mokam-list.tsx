@@ -24,7 +24,7 @@ export function MokamList({
         const address = [mokam.address, formatPlace(mokam)].filter(Boolean).join(", ");
         const sells = mokam.productIds.map((id) => productNames.get(id)).filter(Boolean);
         return (
-          <li key={mokam.id} className="flex items-start justify-between gap-3 p-4">
+          <li key={mokam.id} className="flex items-start justify-between gap-3 p-4 max-md:p-3">
             <div className="space-y-1 text-sm">
               <p className="text-base font-medium">{name}</p>
               <PhoneLink phone={mokam.phone} />

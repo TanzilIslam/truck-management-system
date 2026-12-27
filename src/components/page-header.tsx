@@ -11,7 +11,7 @@ export function PageHeader({
 }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-xl font-semibold">
+      <h1 className="text-lg md:text-xl font-semibold">
         {title}
         {count !== undefined && (
           <span className="font-normal text-muted-foreground"> ({count})</span>

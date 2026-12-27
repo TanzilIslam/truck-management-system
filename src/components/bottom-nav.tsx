@@ -8,7 +8,7 @@ import { NAV_ITEMS } from "@/components/nav-items";
 import { useSidebar } from "@/components/ui/sidebar";
 import { cn } from "@/lib/utils";
 
-const ITEM = "flex flex-1 flex-col items-center justify-center gap-1 text-xs";
+const ITEM = "flex flex-1 flex-col items-center justify-center gap-0.5 text-[11px]";
 const ACTIVE = "font-semibold text-primary";
 const INACTIVE = "text-muted-foreground";
 
@@ -22,7 +22,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-20 flex h-16 border-t bg-background group-has-data-[slot=form-footer]/sidebar-wrapper:hidden md:hidden"
+      className="fixed inset-x-0 bottom-0 z-20 flex h-14 border-t bg-background group-has-data-[slot=form-footer]/sidebar-wrapper:hidden md:hidden"
     >
       {items.map((item) => (
         <Link

@@ -33,7 +33,7 @@ export function FilterBar({
 }) {
   return (
     <div
-      className="space-y-3 max-md:sticky max-md:top-0 max-md:z-20 max-md:-mx-4 max-md:-mt-2 max-md:mb-2 max-md:bg-muted max-md:px-4 max-md:py-2"
+      className="md:space-y-3 max-md:sticky max-md:top-0 max-md:z-20 max-md:-mx-4 max-md:-mt-2 max-md:mb-2 max-md:bg-background max-md:px-4 max-md:py-2"
       aria-busy={pending}>
       <div className="flex gap-2 empty:hidden">
         {search}

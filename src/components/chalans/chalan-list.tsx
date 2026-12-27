@@ -28,7 +28,7 @@ export function ChalanList({
         return (
           <li
             key={chalan.id}
-            className="relative grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 p-4 text-sm max-md:pb-2 md:grid-cols-[1.1fr_1fr_1fr_12.5rem] md:items-center"
+            className="relative grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 p-4 max-md:gap-y-1 max-md:p-3 text-sm max-md:pb-2 md:grid-cols-[1.1fr_1fr_1fr_12.5rem] md:items-center"
           >
             <div className="space-y-1">
               <RowLink href={`/chalans/${chalan.id}`}>
@@ -44,7 +44,7 @@ export function ChalanList({
             <div className="max-md:order-last max-md:col-span-2 max-md:flex max-md:items-center max-md:justify-between md:space-y-1">
               {truck ? (
                 <>
-                  <Link href={`/trucks/${truck.id}`} className="relative z-10 inline-flex items-center hover:underline pointer-coarse:min-h-11">
+                  <Link href={`/trucks/${truck.id}`} className="relative z-10 inline-flex items-center hover:underline pointer-coarse:min-h-8">
                     {truckTitle(truck)}
                   </Link>
                   <div>

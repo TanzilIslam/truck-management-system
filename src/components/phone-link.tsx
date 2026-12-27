@@ -11,7 +11,7 @@ export function PhoneLink({ phone }: { phone: string | null }) {
   return (
     <a
       href={telUrl(phone)}
-      className="relative z-10 inline-flex items-center gap-1 text-primary hover:underline pointer-coarse:min-h-11"
+      className="relative z-10 inline-flex items-center gap-1 font-medium hover:underline pointer-coarse:min-h-8"
     >
       <PhoneIcon className="size-3.5" />
       {phone}

@@ -33,7 +33,7 @@ export function CheckboxGroup({
               value={value}
               defaultChecked={selected.includes(value)}
             />
-            <FieldLabel htmlFor={`${name}-${value}`} className="flex-1 font-normal pointer-coarse:py-3">
+            <FieldLabel htmlFor={`${name}-${value}`} className="flex-1 font-normal pointer-coarse:py-2">
               {label}
             </FieldLabel>
           </Field>

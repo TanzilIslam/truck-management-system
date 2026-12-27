@@ -25,7 +25,7 @@ export function DetailsCard({
           {filled.map(([label, value]) => (
             <div key={label} className="contents">
               <dt className="text-muted-foreground">{label}</dt>
-              <dd className="min-w-0 break-words [&>a]:inline-flex [&>a]:items-center [&>a]:text-primary pointer-coarse:[&>a]:min-h-11">
+              <dd className="min-w-0 break-words [&>a]:inline-flex [&>a]:items-center [&>a]:font-medium [&>a]:underline [&>a]:underline-offset-4 pointer-coarse:[&>a]:min-h-8">
                 {value}
               </dd>
             </div>

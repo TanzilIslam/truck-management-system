@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { CHALAN_STATUS_STYLES, ChalanStatusBadge } from "@/components/chalans/chalan-status-badge";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { CHALAN_STATUSES } from "@/lib/options";
+import { cn } from "@/lib/utils";
 import { setChalanStatus } from "@/server/chalan-actions";
 
 type Status = (typeof CHALAN_STATUSES)[number];
@@ -39,7 +40,8 @@ export function StatusSelect({
   return (
     <NativeSelect
       aria-label="Status"
-      className={value ? CHALAN_STATUS_STYLES[value] : undefined}
+      size="sm"
+      className={cn(value && CHALAN_STATUS_STYLES[value], value && "*:[select]:border-transparent")}
       value={value ?? ""}
       disabled={pending}
       onChange={(e) => onChange(e.target.value as Status)}

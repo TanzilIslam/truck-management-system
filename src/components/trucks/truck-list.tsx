@@ -26,7 +26,7 @@ export function TruckList({
         return (
           <li
             key={truck.id}
-            className="relative grid grid-cols-[1fr_auto] gap-3 p-4 md:grid-cols-[1.2fr_1fr_1.2fr_auto] md:items-center"
+            className="relative grid grid-cols-[1fr_auto] gap-3 p-4 max-md:gap-y-2 max-md:p-3 md:grid-cols-[1.2fr_1fr_1.2fr_auto] md:items-center"
           >
             {/* One column on phones, two on larger screens. */}
             <div className="space-y-1 text-sm md:contents">

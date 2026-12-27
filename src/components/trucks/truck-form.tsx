@@ -50,7 +50,7 @@ function PersonFields({
   errors: FieldErrors;
 }) {
   return (
-    <div className="grid grid-cols-2 gap-x-4 gap-y-5">
+    <div className="grid grid-cols-2 gap-x-4 gap-y-5 max-md:gap-3">
       <TextField
         className="col-span-2 sm:col-span-1"
         name={`${prefix}Name`}
@@ -130,7 +130,7 @@ export function TruckForm({ truck }: { truck?: Truck }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6">
+    <form onSubmit={onSubmit} className="space-y-6 max-md:space-y-3">
       <Card>
         <CardHeader>
           <CardTitle>Driver</CardTitle>
@@ -146,7 +146,7 @@ export function TruckForm({ truck }: { truck?: Truck }) {
         </CardHeader>
         <CardContent>
           <FieldGroup>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-5">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-5 max-md:gap-3">
               <TextField name="truckNumber" label="Truck number" errors={errors} defaultValue={truck?.truckNumber ?? ""} />
               <Field>
                 <FieldLabel htmlFor="truckType">Type</FieldLabel>
@@ -172,7 +172,7 @@ export function TruckForm({ truck }: { truck?: Truck }) {
               className="sm:grid-cols-4"
             />
 
-            <div className="grid grid-cols-2 gap-x-4 gap-y-5">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-5 max-md:gap-3">
               <TextField name="truckCompany" label="Company" list="truck-companies" errors={errors} defaultValue={truck?.truckCompany ?? ""} />
               <TextField name="truckModel" label="Model" errors={errors} defaultValue={truck?.truckModel ?? ""} />
               <TextField name="truckColor" label="Body color" errors={errors} defaultValue={truck?.truckColor ?? ""} />
@@ -196,7 +196,7 @@ export function TruckForm({ truck }: { truck?: Truck }) {
 
             <Field orientation="horizontal">
               <Checkbox id="isActive" name="isActive" defaultChecked={truck?.isActive ?? true} />
-              <FieldLabel htmlFor="isActive" className="flex-1 pointer-coarse:py-3">Active</FieldLabel>
+              <FieldLabel htmlFor="isActive" className="flex-1 pointer-coarse:py-2">Active</FieldLabel>
             </Field>
           </FieldGroup>
         </CardContent>

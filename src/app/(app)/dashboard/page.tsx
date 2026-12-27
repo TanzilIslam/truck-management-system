@@ -36,7 +36,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-semibold">Dashboard</h1>
+      <h1 className="text-lg md:text-xl font-semibold">Dashboard</h1>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {totals.map((total) => (
           <Link key={total.label} href={total.href}>

@@ -50,7 +50,7 @@ export function ClientList({
             return (
               <li
                 key={client.id}
-                className="relative grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 p-4 text-sm md:grid-cols-[1.2fr_1fr_auto] md:items-center"
+                className="relative grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 p-4 max-md:gap-y-1 max-md:p-3 text-sm md:grid-cols-[1.2fr_1fr_auto] md:items-center"
               >
                 <div className="space-y-1">
                   <RowLink href={`/clients/${client.id}`}>{client.clientName}</RowLink>
