@@ -21,6 +21,7 @@ export default async function ChalanPage({ params }: PageProps<"/chalans/[id]">)
   const row = await getChalan((await params).id);
   if (!row) notFound();
   const { chalan, client, productName, truck } = row;
+  const truckPhone = truck?.driverPhoneNumber ?? truck?.ownerPhoneNumber;
 
   return (
     <div className="mx-auto max-w-5xl space-y-4">
@@ -93,7 +94,7 @@ export default async function ChalanPage({ params }: PageProps<"/chalans/[id]">)
             ],
             [
               "Phone",
-              truck?.driverPhoneNumber && <PhoneLink phone={truck.driverPhoneNumber} />,
+              truckPhone && <PhoneLink phone={truckPhone} />,
             ],
             ["Truck number", truck?.truckNumber],
             ["Size", truck && formatSpecs(truck)],
