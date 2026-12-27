@@ -14,20 +14,13 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
+import { CHALAN_STATUSES, TRUCK_TYPES } from "../lib/options";
+
 const createdAt = () =>
   timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 
 const bigintId = () =>
   bigint("id", { mode: "number" }).primaryKey().generatedByDefaultAsIdentity();
-
-export const CHALAN_STATUSES = [
-  "Pending",
-  "Success",
-  "Cancelled",
-  "Failed",
-] as const;
-
-export const TRUCK_TYPES = ["Open", "Covered"] as const;
 
 /* ---------- Trucks ---------- */
 

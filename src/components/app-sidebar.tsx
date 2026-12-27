@@ -21,6 +21,7 @@ import { authClient } from "@/lib/auth-client";
 
 const NAV_ITEMS = [
   { title: "Dashboard", href: "/dashboard", icon: LayoutDashboardIcon },
+  { title: "Trucks", href: "/trucks", icon: TruckIcon },
 ];
 
 export function AppSidebar({ email }: { email: string }) {

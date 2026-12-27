@@ -13,7 +13,7 @@ Next.js, TypeScript, shadcn/ui, Drizzle, Neon, Better Auth. One admin user.
 ## Deploy to Vercel
 
 Add `DATABASE_URL`, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` in the project
-settings. Run `pnpm db:migrate` from your computer when the schema changes.
+settings, and connect a **private** Vercel Blob store (it adds its own token). Run `pnpm db:migrate` from your computer when the schema changes.
 
 ## Changing the database
 
