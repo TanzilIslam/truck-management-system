@@ -1,4 +1,4 @@
-import { FilePlusIcon, PencilIcon } from "lucide-react";
+import { PencilIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -6,10 +6,11 @@ import { notFound } from "next/navigation";
 import { ChalanStatusBadge } from "@/components/chalans/chalan-status-badge";
 import { DetailsCard } from "@/components/details";
 import { PhoneLink } from "@/components/phone-link";
+import { RowLink } from "@/components/row-link";
 import { CallHistory } from "@/components/trucks/call-history";
 import { DeleteTruckButton } from "@/components/trucks/delete-truck-button";
 import { LastCall } from "@/components/trucks/last-call";
-import { LogCallDialog } from "@/components/trucks/log-call-dialog";
+import { TruckActions } from "@/components/trucks/truck-actions";
 import { TruckPhotos } from "@/components/trucks/truck-photos";
 import { formatSpecs, Rating, truckTitle } from "@/components/trucks/truck-summary";
 import { Badge } from "@/components/ui/badge";
@@ -47,8 +48,8 @@ export default async function TruckPage({ params }: PageProps<"/trucks/[id]">) {
 
   return (
     <div className="mx-auto max-w-5xl space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-1">
+      <div className="flex flex-wrap items-center gap-x-1 gap-y-3">
+        <div className="flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="text-xl font-semibold">{title}</h1>
             {!truck.isActive && <Badge variant="secondary">Inactive</Badge>}
@@ -56,14 +57,10 @@ export default async function TruckPage({ params }: PageProps<"/trucks/[id]">) {
           </div>
           <p className="text-sm text-muted-foreground">{formatSpecs(truck)}</p>
         </div>
-        <div className="flex flex-wrap items-center gap-1">
-          <Button asChild>
-            <Link href={`/chalans/new?truck=${truck.id}`}>
-              <FilePlusIcon />
-              Chalan
-            </Link>
-          </Button>
-          <LogCallDialog truckId={truck.id} driverName={truck.driverName} />
+        <div className="max-md:order-last max-md:w-full">
+          <TruckActions truck={truck} />
+        </div>
+        <div className="flex items-center gap-1 pointer-coarse:gap-3">
           <Button variant="outline" asChild>
             <Link href={`/trucks/${truck.id}/edit`}>
               <PencilIcon />
@@ -95,11 +92,11 @@ export default async function TruckPage({ params }: PageProps<"/trucks/[id]">) {
               )}
               <ul className="max-h-96 divide-y overflow-y-auto">
                 {chalans.map(({ chalan, client }) => (
-                  <li key={chalan.id} className="flex items-start justify-between gap-2 py-2 text-sm">
+                  <li key={chalan.id} className="relative flex items-start justify-between gap-2 py-2 text-sm">
                     <div>
-                      <Link href={`/chalans/${chalan.id}`} className="font-medium hover:underline">
+                      <RowLink href={`/chalans/${chalan.id}`}>
                         {client?.clientName ?? "No client"}
-                      </Link>
+                      </RowLink>
                       <p className="text-muted-foreground">
                         {[chalan.date && formatDay(chalan.date), formatDestination(chalan)]
                           .filter(Boolean)

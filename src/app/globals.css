@@ -4,6 +4,11 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@theme {
+    /* Where the phone layout ends. Same value as in use-mobile.ts. */
+    --breakpoint-md: 64rem;
+}
+
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: var(--font-sans);
@@ -125,5 +130,7 @@
     }
   html {
     @apply font-sans;
+    /* Keeps focused fields above the bar at the bottom of phone screens. */
+    @apply max-md:scroll-pb-20;
     }
 }

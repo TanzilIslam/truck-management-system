@@ -24,7 +24,7 @@ export function CheckboxGroup({
       {options.length === 0 && (
         <p className="text-sm text-muted-foreground">{emptyText}</p>
       )}
-      <div className={cn("grid grid-cols-2 gap-3", className)}>
+      <div className={cn("grid grid-cols-2 gap-3 pointer-coarse:gap-y-0", className)}>
         {options.map(({ value, label }) => (
           <Field key={value} orientation="horizontal">
             <Checkbox
@@ -33,7 +33,7 @@ export function CheckboxGroup({
               value={value}
               defaultChecked={selected.includes(value)}
             />
-            <FieldLabel htmlFor={`${name}-${value}`} className="font-normal">
+            <FieldLabel htmlFor={`${name}-${value}`} className="flex-1 font-normal pointer-coarse:py-3">
               {label}
             </FieldLabel>
           </Field>

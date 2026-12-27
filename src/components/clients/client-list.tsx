@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 
 import { ClientDialog } from "@/components/clients/client-dialog";
 import { EmptyList } from "@/components/empty-list";
 import { PhoneLink } from "@/components/phone-link";
 import { RowActions } from "@/components/row-actions";
+import { RowLink } from "@/components/row-link";
 import { Input } from "@/components/ui/input";
 import { plural } from "@/lib/plural";
 import { deleteClient } from "@/server/client-actions";
@@ -49,12 +49,10 @@ export function ClientList({
             return (
               <li
                 key={client.id}
-                className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 p-4 text-sm md:grid-cols-[1.2fr_1fr_auto] md:items-center"
+                className="relative grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 p-4 text-sm md:grid-cols-[1.2fr_1fr_auto] md:items-center"
               >
                 <div className="space-y-1">
-                  <Link href={`/clients/${client.id}`} className="text-base font-medium hover:underline">
-                    {client.clientName}
-                  </Link>
+                  <RowLink href={`/clients/${client.id}`}>{client.clientName}</RowLink>
                   <div>
                     <PhoneLink phone={client.clientPhoneNumber} />
                   </div>

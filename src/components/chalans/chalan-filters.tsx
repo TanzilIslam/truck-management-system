@@ -1,9 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useOptimistic, useTransition } from "react";
+import { useId, useOptimistic, useTransition, type ReactNode } from "react";
 
-import { Button } from "@/components/ui/button";
+import { FilterBar } from "@/components/filter-bar";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
@@ -23,6 +23,22 @@ function toUrl({ from, to, status }: Values) {
   return query ? `/chalans?${query}` : "/chalans";
 }
 
+function FilterField({
+  label,
+  children,
+}: {
+  label: string;
+  children: (id: string) => ReactNode;
+}) {
+  const id = useId();
+  return (
+    <Field>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      {children(id)}
+    </Field>
+  );
+}
+
 export function ChalanFilterBar({ filters }: { filters: Values }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -36,48 +52,52 @@ export function ChalanFilterBar({ filters }: { filters: Values }) {
   }
 
   return (
-    <div className="grid grid-cols-2 items-end gap-2 sm:grid-cols-4" aria-busy={pending}>
-      <Field>
-        <FieldLabel htmlFor="from">From</FieldLabel>
-        <Input
-          id="from"
-          type="date"
-          value={values.from ?? ""}
-          max={values.to ?? undefined}
-          onChange={(e) => apply({ ...values, from: e.target.value || null })}
-        />
-      </Field>
-      <Field>
-        <FieldLabel htmlFor="to">To</FieldLabel>
-        <Input
-          id="to"
-          type="date"
-          value={values.to ?? ""}
-          min={values.from ?? undefined}
-          onChange={(e) => apply({ ...values, to: e.target.value || null })}
-        />
-      </Field>
-      <Field>
-        <FieldLabel htmlFor="status">Status</FieldLabel>
-        <NativeSelect
-          id="status"
-          className="w-full"
-          value={values.status}
-          onChange={(e) =>
-            apply({ ...values, status: e.target.value as Values["status"] })
-          }
-        >
-          <NativeSelectOption value="all">All</NativeSelectOption>
-          {CHALAN_STATUSES.map((status) => (
-            <NativeSelectOption key={status}>{status}</NativeSelectOption>
-          ))}
-          <NativeSelectOption value="none">No status</NativeSelectOption>
-          <NativeSelectOption value="draft">Drafts</NativeSelectOption>
-        </NativeSelect>
-      </Field>
-      <Button variant="ghost" onClick={() => apply(EMPTY)}>
-        Clear
-      </Button>
-    </div>
+    <FilterBar
+      pending={pending}
+      activeCount={[values.from, values.to, values.status !== "all"].filter(Boolean).length}
+      onClear={() => apply(EMPTY)}
+    >
+      <FilterField label="From">
+        {(id) => (
+          <Input
+            id={id}
+            type="date"
+            value={values.from ?? ""}
+            max={values.to ?? undefined}
+            onChange={(e) => apply({ ...values, from: e.target.value || null })}
+          />
+        )}
+      </FilterField>
+      <FilterField label="To">
+        {(id) => (
+          <Input
+            id={id}
+            type="date"
+            value={values.to ?? ""}
+            min={values.from ?? undefined}
+            onChange={(e) => apply({ ...values, to: e.target.value || null })}
+          />
+        )}
+      </FilterField>
+      <FilterField label="Status">
+        {(id) => (
+          <NativeSelect
+            id={id}
+            className="w-full"
+            value={values.status}
+            onChange={(e) =>
+              apply({ ...values, status: e.target.value as Values["status"] })
+            }
+          >
+            <NativeSelectOption value="all">All</NativeSelectOption>
+            {CHALAN_STATUSES.map((status) => (
+              <NativeSelectOption key={status}>{status}</NativeSelectOption>
+            ))}
+            <NativeSelectOption value="none">No status</NativeSelectOption>
+            <NativeSelectOption value="draft">Drafts</NativeSelectOption>
+          </NativeSelect>
+        )}
+      </FilterField>
+    </FilterBar>
   );
 }

@@ -6,6 +6,7 @@ import { useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { CheckboxGroup } from "@/components/checkbox-group";
+import { FormFooter } from "@/components/form-footer";
 import { PlaceFields } from "@/components/place-fields";
 import { TextField } from "@/components/text-field";
 import { Button } from "@/components/ui/button";
@@ -193,7 +194,7 @@ export function TruckForm({ truck }: { truck?: Truck }) {
 
             <Field orientation="horizontal">
               <Checkbox id="isActive" name="isActive" defaultChecked={truck?.isActive ?? true} />
-              <FieldLabel htmlFor="isActive">Active</FieldLabel>
+              <FieldLabel htmlFor="isActive" className="flex-1 pointer-coarse:py-3">Active</FieldLabel>
             </Field>
           </FieldGroup>
         </CardContent>
@@ -213,14 +214,14 @@ export function TruckForm({ truck }: { truck?: Truck }) {
         </CardContent>
       </Card>
 
-      <div className="flex justify-end gap-2">
-        <Button variant="outline" size="lg" asChild>
-          <Link href={truck ? `/trucks/${truck.id}` : "/trucks"}>Cancel</Link>
-        </Button>
+      <FormFooter>
         <Button type="submit" size="lg" disabled={pending}>
           {pending ? "Saving…" : "Save truck"}
         </Button>
-      </div>
+        <Button variant="outline" size="lg" asChild>
+          <Link href={truck ? `/trucks/${truck.id}` : "/trucks"}>Cancel</Link>
+        </Button>
+      </FormFooter>
     </form>
   );
 }

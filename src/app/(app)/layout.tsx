@@ -1,4 +1,5 @@
 import { AppSidebar } from "@/components/app-sidebar";
+import { BottomNav } from "@/components/bottom-nav";
 import {
   SidebarInset,
   SidebarProvider,
@@ -17,11 +18,12 @@ export default async function AppLayout({
     <SidebarProvider>
       <AppSidebar email={user.email} />
       <SidebarInset>
-        <header className="flex h-12 items-center border-b px-4">
+        <header className="hidden h-12 items-center border-b px-4 md:flex">
           <SidebarTrigger />
         </header>
-        <div className="flex-1 p-4 md:p-6">{children}</div>
+        <div className="flex-1 p-4 max-md:pb-20 md:p-6">{children}</div>
       </SidebarInset>
+      <BottomNav />
     </SidebarProvider>
   );
 }

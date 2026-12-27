@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { FormFooter } from "@/components/form-footer";
 import { PhoneLink } from "@/components/phone-link";
 import { TextField } from "@/components/text-field";
 import { formatSpecs, truckTitle } from "@/components/trucks/truck-summary";
@@ -174,7 +175,7 @@ export function ChalanForm({
       </Card>
 
       {/* "Save" comes first so that pressing Enter uses it, not "Save as draft". */}
-      <div className="flex flex-row-reverse gap-2">
+      <FormFooter>
         <Button type="submit" size="lg" disabled={pending}>
           {pending ? "Saving…" : "Save chalan"}
         </Button>
@@ -184,7 +185,7 @@ export function ChalanForm({
         <Button variant="ghost" size="lg" asChild>
           <Link href={chalan ? `/chalans/${chalan.id}` : "/chalans"}>Cancel</Link>
         </Button>
-      </div>
+      </FormFooter>
     </form>
   );
 }

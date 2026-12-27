@@ -1,10 +1,11 @@
-import { FilePlusIcon, PencilIcon } from "lucide-react";
+import { PencilIcon } from "lucide-react";
 import Link from "next/link";
 
 import { PhoneLink } from "@/components/phone-link";
+import { RowLink } from "@/components/row-link";
 import { DeleteTruckButton } from "@/components/trucks/delete-truck-button";
 import { LastCall } from "@/components/trucks/last-call";
-import { LogCallDialog } from "@/components/trucks/log-call-dialog";
+import { TruckActions } from "@/components/trucks/truck-actions";
 import { formatSpecs, Rating, truckTitle } from "@/components/trucks/truck-summary";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -25,50 +26,44 @@ export function TruckList({
         return (
           <li
             key={truck.id}
-            className="grid gap-3 p-4 md:grid-cols-[1.2fr_1fr_1.2fr_auto] md:items-center"
+            className="relative grid grid-cols-[1fr_auto] gap-3 p-4 md:grid-cols-[1.2fr_1fr_1.2fr_auto] md:items-center"
           >
-            <div className="space-y-1 text-sm">
-              <div className="flex flex-wrap items-center gap-2">
-                <Link href={`/trucks/${truck.id}`} className="text-base font-medium hover:underline">
-                  {title}
-                </Link>
-                {!truck.isActive && <Badge variant="secondary">Inactive</Badge>}
+            {/* One column on phones, two on larger screens. */}
+            <div className="space-y-1 text-sm md:contents">
+              <div className="md:space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <RowLink href={`/trucks/${truck.id}`}>{title}</RowLink>
+                  {!truck.isActive && <Badge variant="secondary">Inactive</Badge>}
+                </div>
+                <div className="hidden space-y-1 md:block">
+                  <PhoneLink phone={truck.driverPhoneNumber ?? truck.ownerPhoneNumber} />
+                  {truck.driverAddressDistrict && (
+                    <p className="text-muted-foreground">Home: {truck.driverAddressDistrict}</p>
+                  )}
+                </div>
               </div>
-              <PhoneLink phone={truck.driverPhoneNumber ?? truck.ownerPhoneNumber} />
-              {truck.driverAddressDistrict && (
-                <p className="text-muted-foreground">Home: {truck.driverAddressDistrict}</p>
-              )}
+              <div className="space-y-1">
+                {truck.truckNumber && <p>{truck.truckNumber}</p>}
+                <p className="text-muted-foreground">{formatSpecs(truck)}</p>
+                <Rating value={truck.rating} />
+              </div>
             </div>
 
-            <div className="space-y-1 text-sm">
-              {truck.truckNumber && <p>{truck.truckNumber}</p>}
-              <p className="text-muted-foreground">{formatSpecs(truck)}</p>
-              <Rating value={truck.rating} />
+            <div className="max-w-36 max-md:text-right md:max-w-none">
+              <LastCall call={truck.lastCall} status={truck.callStatus} />
             </div>
 
-            <LastCall call={truck.lastCall} status={truck.callStatus} />
-
-            <div className="flex flex-wrap items-center gap-1">
-              <Button asChild>
-                {chalanId ? (
-                  <Link href={`/chalans/${chalanId}/edit?truck=${truck.id}`}>
-                    <FilePlusIcon />
-                    Use truck
+            <div className="flex items-center gap-1 max-md:col-span-2 max-md:*:first:flex-1">
+              <TruckActions truck={truck} chalanId={chalanId} />
+              {/* On phones these are on the truck's own page. */}
+              <div className="hidden md:flex">
+                <Button variant="ghost" size="icon" asChild>
+                  <Link href={`/trucks/${truck.id}/edit`} aria-label={`Edit ${title}`}>
+                    <PencilIcon />
                   </Link>
-                ) : (
-                  <Link href={`/chalans/new?truck=${truck.id}`}>
-                    <FilePlusIcon />
-                    Chalan
-                  </Link>
-                )}
-              </Button>
-              <LogCallDialog truckId={truck.id} driverName={truck.driverName} />
-              <Button variant="ghost" size="icon" asChild>
-                <Link href={`/trucks/${truck.id}/edit`} aria-label={`Edit ${title}`}>
-                  <PencilIcon />
-                </Link>
-              </Button>
-              <DeleteTruckButton id={truck.id} name={title} />
+                </Button>
+                <DeleteTruckButton id={truck.id} name={title} />
+              </div>
             </div>
           </li>
         );

@@ -1,18 +1,11 @@
 "use client";
 
-import {
-  FileTextIcon,
-  LayoutDashboardIcon,
-  LogOutIcon,
-  PackageIcon,
-  TruckIcon,
-  UsersIcon,
-  WarehouseIcon,
-} from "lucide-react";
+import { LogOutIcon, TruckIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
 
+import { NAV_ITEMS } from "@/components/nav-items";
 import {
   Sidebar,
   SidebarContent,
@@ -26,15 +19,6 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { authClient } from "@/lib/auth-client";
-
-const NAV_ITEMS = [
-  { title: "Dashboard", href: "/dashboard", icon: LayoutDashboardIcon },
-  { title: "Trucks", href: "/trucks", icon: TruckIcon },
-  { title: "Chalans", href: "/chalans", icon: FileTextIcon },
-  { title: "Clients", href: "/clients", icon: UsersIcon },
-  { title: "Mokams", href: "/mokams", icon: WarehouseIcon },
-  { title: "Products", href: "/products", icon: PackageIcon },
-];
 
 export function AppSidebar({ email }: { email: string }) {
   const pathname = usePathname();

@@ -19,7 +19,7 @@ export function RowActions({
   onDelete: () => Promise<void>;
 }) {
   return (
-    <div className="flex shrink-0 items-center gap-1">
+    <div className="relative z-10 flex shrink-0 items-center gap-1 pointer-coarse:gap-3">
       {edit(
         <Button variant="ghost" size="icon" aria-label={`Edit ${name}`}>
           <PencilIcon />
