@@ -9,8 +9,9 @@ import { z } from "zod";
 
 import { db } from "@/db";
 import { truckCalls, trucks } from "@/db/schema";
+import type { FieldErrors } from "@/lib/form-schema";
 import { requireAdmin } from "@/lib/session";
-import { callSchema, truckSchema, type TruckField } from "@/lib/truck-schema";
+import { callSchema, truckSchema } from "@/lib/truck-schema";
 
 const idSchema = z.uuid();
 
@@ -21,7 +22,7 @@ function isUniqueViolation(error: unknown) {
 
 export type SaveTruckResult =
   | { ok: true; id: string }
-  | { ok: false; errors: Partial<Record<TruckField, string[]>> };
+  | { ok: false; errors: FieldErrors };
 
 /** Creates a truck, or updates it when an id is given. Never touches photos. */
 export async function saveTruck(

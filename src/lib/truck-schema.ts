@@ -1,22 +1,15 @@
 import { z } from "zod";
 
 import { fromDateTimeInput } from "@/lib/dates";
+import { emptyToNull, optionalDivision, optionalText } from "@/lib/form-schema";
 import { DIVISIONS } from "@/lib/geo";
 import { TRUCK_TYPES } from "@/lib/options";
-
-const emptyToNull = (value: unknown) =>
-  typeof value === "string" && value.trim() === "" ? null : (value ?? null);
-
-const optionalText = (max = 200) =>
-  z.preprocess(emptyToNull, z.string().trim().max(max).nullable());
 
 const optionalNumber = (max: number) =>
   z.preprocess(
     emptyToNull,
     z.coerce.number("Enter a number").positive("Must be more than 0").max(max).nullable(),
   );
-
-const optionalDivision = z.preprocess(emptyToNull, z.enum(DIVISIONS).nullable());
 
 export const truckSchema = z
   .object({
@@ -49,8 +42,6 @@ export const truckSchema = z
     (t) => t.driverName || t.driverPhoneNumber || t.ownerName || t.ownerPhoneNumber,
     { path: ["driverName"], message: "Add a name or phone number for the driver or owner" },
   );
-
-export type TruckField = keyof z.infer<typeof truckSchema>;
 
 export const callSchema = z.object({
   calledAt: z

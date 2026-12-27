@@ -47,3 +47,8 @@ export function toDateTimeInput(date: Date) {
 export function fromDateTimeInput(value: string) {
   return new Date(`${value}:00+06:00`);
 }
+
+/** For date-only columns, which come as "2026-01-31". */
+export function formatDay(day: string) {
+  return formatDate(fromDateTimeInput(`${day}T00:00`));
+}

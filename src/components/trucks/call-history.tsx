@@ -3,10 +3,10 @@
 import { Trash2Icon } from "lucide-react";
 
 import { ConfirmDelete } from "@/components/confirm-delete";
-import { formatPlace } from "@/components/trucks/last-call";
 import { Button } from "@/components/ui/button";
 import type { truckCalls } from "@/db/schema";
 import { formatDateTime } from "@/lib/dates";
+import { formatPlace } from "@/lib/place";
 import { deleteCall } from "@/server/truck-actions";
 
 export function CallHistory({ calls }: { calls: (typeof truckCalls.$inferSelect)[] }) {

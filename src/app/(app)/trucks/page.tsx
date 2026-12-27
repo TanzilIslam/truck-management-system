@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { EmptyList } from "@/components/empty-list";
+import { PageHeader } from "@/components/page-header";
 import { TruckFilterBar } from "@/components/trucks/truck-filters";
 import { TruckList } from "@/components/trucks/truck-list";
 import { Button } from "@/components/ui/button";
-import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { truckFiltersSchema } from "@/lib/truck-schema";
 import { getTruckFilterOptions, getTrucks } from "@/server/trucks";
 
@@ -25,26 +26,21 @@ export default async function TrucksPage({ searchParams }: PageProps<"/trucks">)
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">
-          Trucks <span className="font-normal text-muted-foreground">({total})</span>
-        </h1>
+      <PageHeader title="Trucks" count={total}>
         <Button size="lg" asChild>
           <Link href="/trucks/new">Add truck</Link>
         </Button>
-      </div>
+      </PageHeader>
 
       <TruckFilterBar filters={filters} {...options} />
 
       {trucks.length > 0 ? (
         <TruckList trucks={trucks} />
       ) : (
-        <Empty className="border">
-          <EmptyHeader>
-            <EmptyTitle>No trucks found</EmptyTitle>
-            <EmptyDescription>Try clearing the filters, or add a new truck.</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+        <EmptyList
+          title="No trucks found"
+          description="Try clearing the filters, or add a new truck."
+        />
       )}
 
       {pageCount > 1 && (

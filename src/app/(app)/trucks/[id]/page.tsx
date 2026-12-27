@@ -7,13 +7,14 @@ import type { ReactNode } from "react";
 import { PhoneLink } from "@/components/phone-link";
 import { CallHistory } from "@/components/trucks/call-history";
 import { DeleteTruckButton } from "@/components/trucks/delete-truck-button";
-import { formatPlace, LastCall } from "@/components/trucks/last-call";
+import { LastCall } from "@/components/trucks/last-call";
 import { LogCallDialog } from "@/components/trucks/log-call-dialog";
 import { TruckPhotos } from "@/components/trucks/truck-photos";
 import { formatSpecs, Rating, truckTitle } from "@/components/trucks/truck-summary";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { formatPlace } from "@/lib/place";
 import { getTruck, getTruckCalls } from "@/server/trucks";
 
 export const metadata: Metadata = { title: "Truck" };

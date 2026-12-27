@@ -2,32 +2,25 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition, type ComponentProps, type FormEvent } from "react";
+import { useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { CheckboxGroup } from "@/components/checkbox-group";
 import { PlaceFields } from "@/components/place-fields";
+import { TextField } from "@/components/text-field";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-  FieldLegend,
-  FieldSet,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import type { trucks } from "@/db/schema";
+import type { FieldErrors } from "@/lib/form-schema";
 import { DIVISIONS } from "@/lib/geo";
 import { TRUCK_TYPES } from "@/lib/options";
-import type { TruckField } from "@/lib/truck-schema";
 import { saveTruck } from "@/server/truck-actions";
 
 type Truck = typeof trucks.$inferSelect;
-type Errors = Partial<Record<TruckField, string[]>>;
 
 const SIZES = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 21.5, 23];
 const COMPANIES = [
@@ -35,22 +28,6 @@ const COMPANIES = [
   "Mahindra & Mahindra", "Volvo Trucks", "Foton Motor", "Dongfeng Motor", "FAW Group",
   "Mitsubishi Fuso", "MAN Truck & Bus", "Scania", "Hyundai Motor", "JAC", "JMC",
 ];
-
-function TextField({
-  name,
-  label,
-  errors,
-  ...props
-}: { name: TruckField; label: string; errors: Errors } & ComponentProps<typeof Input>) {
-  const error = errors[name]?.[0];
-  return (
-    <Field data-invalid={!!error}>
-      <FieldLabel htmlFor={name}>{label}</FieldLabel>
-      <Input id={name} name={name} aria-invalid={!!error} {...props} />
-      {error && <FieldError>{error}</FieldError>}
-    </Field>
-  );
-}
 
 type Person = {
   name: string;
@@ -69,7 +46,7 @@ function PersonFields({
   prefix: "driver" | "owner";
   value: Person;
   onChange: (value: Person) => void;
-  errors: Errors;
+  errors: FieldErrors;
 }) {
   return (
     <div className="grid gap-5 sm:grid-cols-2">
@@ -111,7 +88,7 @@ function PersonFields({
 
 export function TruckForm({ truck }: { truck?: Truck }) {
   const router = useRouter();
-  const [errors, setErrors] = useState<Errors>({});
+  const [errors, setErrors] = useState<FieldErrors>({});
   const [pending, startTransition] = useTransition();
   const [driver, setDriver] = useState<Person>({
     name: truck?.driverName ?? "",
@@ -184,24 +161,13 @@ export function TruckForm({ truck }: { truck?: Truck }) {
               {SIZES.map((size) => <option key={size} value={size} />)}
             </datalist>
 
-            <FieldSet>
-              <FieldLegend variant="label">Rotation (where this truck goes)</FieldLegend>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {DIVISIONS.map((division) => (
-                  <Field key={division} orientation="horizontal">
-                    <Checkbox
-                      id={`rotation-${division}`}
-                      name="truckRotation"
-                      value={division}
-                      defaultChecked={truck?.truckRotation.includes(division)}
-                    />
-                    <FieldLabel htmlFor={`rotation-${division}`} className="font-normal">
-                      {division}
-                    </FieldLabel>
-                  </Field>
-                ))}
-              </div>
-            </FieldSet>
+            <CheckboxGroup
+              name="truckRotation"
+              legend="Rotation (where this truck goes)"
+              options={DIVISIONS.map((d) => ({ value: d, label: d }))}
+              selected={truck?.truckRotation}
+              className="sm:grid-cols-4"
+            />
 
             <div className="grid gap-5 sm:grid-cols-2">
               <TextField name="truckCompany" label="Company" list="truck-companies" errors={errors} defaultValue={truck?.truckCompany ?? ""} />

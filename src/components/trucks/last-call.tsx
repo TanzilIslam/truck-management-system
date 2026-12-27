@@ -1,6 +1,7 @@
 import { CallStatusBadge } from "@/components/trucks/call-status-badge";
 import type { CallStatus } from "@/lib/call-status";
 import { formatDaysAgo } from "@/lib/dates";
+import { formatPlace } from "@/lib/place";
 
 type Call = {
   calledAt: Date;
@@ -9,16 +10,6 @@ type Call = {
   area: string | null;
   note: string | null;
 };
-
-export function formatPlace(place: {
-  division: string | null;
-  district: string | null;
-  area?: string | null;
-}) {
-  const parts = [place.area, place.district, place.division].filter(Boolean);
-  // "Sylhet, Sylhet" reads better as "Sylhet".
-  return parts.filter((part, i) => part !== parts[i - 1]).join(", ");
-}
 
 export function LastCall({ call, status }: { call: Call | null; status: CallStatus }) {
   return (
