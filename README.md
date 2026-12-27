@@ -1,0 +1,21 @@
+# Samanta Transport: Truck Management System
+
+Next.js, TypeScript, shadcn/ui, Drizzle, Neon, Better Auth. One admin user.
+
+## Setup
+
+1. `pnpm install`
+2. Copy `.env.example` to `.env.local` and fill it in.
+3. `pnpm db:migrate` creates the tables.
+4. `pnpm admin:set` creates the admin, or resets its email and password.
+5. `pnpm dev`
+
+## Deploy to Vercel
+
+Add `DATABASE_URL`, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` in the project
+settings. Run `pnpm db:migrate` from your computer when the schema changes.
+
+## Changing the database
+
+Edit `src/db/schema.ts`, run `pnpm db:generate`, check the SQL in `drizzle/`,
+then run `pnpm db:migrate`.
