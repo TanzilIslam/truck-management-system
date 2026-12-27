@@ -1,4 +1,4 @@
-import { PencilIcon } from "lucide-react";
+import { FilePlusIcon, PencilIcon } from "lucide-react";
 import Link from "next/link";
 
 import { PhoneLink } from "@/components/phone-link";
@@ -10,7 +10,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { TruckListItem } from "@/server/trucks";
 
-export function TruckList({ trucks }: { trucks: TruckListItem[] }) {
+export function TruckList({
+  trucks,
+  chalanId,
+}: {
+  trucks: TruckListItem[];
+  /** Set while choosing a truck for this chalan. */
+  chalanId?: number;
+}) {
   return (
     <ul className="divide-y rounded-xl border">
       {trucks.map((truck) => {
@@ -41,7 +48,20 @@ export function TruckList({ trucks }: { trucks: TruckListItem[] }) {
 
             <LastCall call={truck.lastCall} status={truck.callStatus} />
 
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center gap-1">
+              <Button asChild>
+                {chalanId ? (
+                  <Link href={`/chalans/${chalanId}/edit?truck=${truck.id}`}>
+                    <FilePlusIcon />
+                    Use truck
+                  </Link>
+                ) : (
+                  <Link href={`/chalans/new?truck=${truck.id}`}>
+                    <FilePlusIcon />
+                    Chalan
+                  </Link>
+                )}
+              </Button>
               <LogCallDialog truckId={truck.id} driverName={truck.driverName} />
               <Button variant="ghost" size="icon" asChild>
                 <Link href={`/trucks/${truck.id}/edit`} aria-label={`Edit ${title}`}>

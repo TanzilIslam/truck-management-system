@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { EmptyList } from "@/components/empty-list";
 import { PageHeader } from "@/components/page-header";
+import { Pagination } from "@/components/pagination";
 import { TruckFilterBar } from "@/components/trucks/truck-filters";
 import { TruckList } from "@/components/trucks/truck-list";
 import { Button } from "@/components/ui/button";
@@ -19,11 +20,6 @@ export default async function TrucksPage({ searchParams }: PageProps<"/trucks">)
     getTruckFilterOptions(),
   ]);
 
-  const pageLink = (target: number) => ({
-    pathname: "/trucks",
-    query: { ...query, page: target },
-  });
-
   return (
     <div className="space-y-4">
       <PageHeader title="Trucks" count={total}>
@@ -32,10 +28,19 @@ export default async function TrucksPage({ searchParams }: PageProps<"/trucks">)
         </Button>
       </PageHeader>
 
+      {filters.chalan && (
+        <div className="flex items-center justify-between gap-3 rounded-lg bg-muted px-4 py-2 text-sm">
+          <p>Choosing a truck for chalan #{filters.chalan}</p>
+          <Link href={`/chalans/${filters.chalan}/edit`} className="font-medium hover:underline">
+            Cancel
+          </Link>
+        </div>
+      )}
+
       <TruckFilterBar filters={filters} {...options} />
 
       {trucks.length > 0 ? (
-        <TruckList trucks={trucks} />
+        <TruckList trucks={trucks} chalanId={filters.chalan} />
       ) : (
         <EmptyList
           title="No trucks found"
@@ -43,23 +48,7 @@ export default async function TrucksPage({ searchParams }: PageProps<"/trucks">)
         />
       )}
 
-      {pageCount > 1 && (
-        <nav aria-label="Pages" className="flex items-center justify-center gap-4 text-sm">
-          {page > 1 && (
-            <Button variant="outline" asChild>
-              <Link href={pageLink(page - 1)}>Previous</Link>
-            </Button>
-          )}
-          <span>
-            Page {page} of {pageCount}
-          </span>
-          {page < pageCount && (
-            <Button variant="outline" asChild>
-              <Link href={pageLink(page + 1)}>Next</Link>
-            </Button>
-          )}
-        </nav>
-      )}
+      <Pagination pathname="/trucks" query={query} page={page} pageCount={pageCount} />
     </div>
   );
 }

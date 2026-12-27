@@ -1,10 +1,10 @@
 import "server-only";
 
-import { asc, desc, eq, sql } from "drizzle-orm";
+import { asc, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { db } from "@/db";
-import { chalans, clients, products, trucks } from "@/db/schema";
+import { chalans, clients } from "@/db/schema";
 import { requireAdmin } from "@/lib/session";
 
 const clientColumns = {
@@ -38,35 +38,4 @@ export async function getClient(id: string) {
     .from(clients)
     .where(eq(clients.id, parsed.data));
   return client ?? null;
-}
-
-export async function getClientChalans(clientId: number) {
-  await requireAdmin();
-  return db
-    .select({
-      id: chalans.id,
-      date: chalans.date,
-      status: chalans.status,
-      isDraft: chalans.isDraft,
-      receiverName: chalans.receiverName,
-      destination: chalans.destination,
-      destinationDetails: chalans.destinationDetails,
-      quantity: chalans.quantity,
-      chargeAmount: chalans.chargeAmount,
-      dueAmount: chalans.dueAmount,
-      productName: products.productName,
-      truck: {
-        id: trucks.id,
-        truckNumber: trucks.truckNumber,
-        driverName: trucks.driverName,
-        driverPhoneNumber: trucks.driverPhoneNumber,
-        ownerName: trucks.ownerName,
-        ownerPhoneNumber: trucks.ownerPhoneNumber,
-      },
-    })
-    .from(chalans)
-    .leftJoin(products, eq(products.id, chalans.productId))
-    .leftJoin(trucks, eq(trucks.id, chalans.truckId))
-    .where(eq(chalans.clientId, clientId))
-    .orderBy(sql`${chalans.date} desc nulls last`, desc(chalans.id));
 }

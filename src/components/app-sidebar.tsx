@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  FileTextIcon,
   LayoutDashboardIcon,
   LogOutIcon,
   PackageIcon,
@@ -29,6 +30,7 @@ import { authClient } from "@/lib/auth-client";
 const NAV_ITEMS = [
   { title: "Dashboard", href: "/dashboard", icon: LayoutDashboardIcon },
   { title: "Trucks", href: "/trucks", icon: TruckIcon },
+  { title: "Chalans", href: "/chalans", icon: FileTextIcon },
   { title: "Clients", href: "/clients", icon: UsersIcon },
   { title: "Mokams", href: "/mokams", icon: WarehouseIcon },
   { title: "Products", href: "/products", icon: PackageIcon },

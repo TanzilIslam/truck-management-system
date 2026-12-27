@@ -12,12 +12,12 @@ import type { TruckFilters } from "@/lib/truck-schema";
 
 type Values = Omit<TruckFilters, "page">;
 
-const EMPTY: Values = { status: "active" };
+const DEFAULTS = { status: "active", sort: "newest" } as const;
 
 function toUrl(values: Values) {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(values)) {
-    if (value && !(key === "status" && value === "active")) {
+    if (value && value !== DEFAULTS[key as keyof typeof DEFAULTS]) {
       params.set(key, String(value));
     }
   }
@@ -66,7 +66,7 @@ export function TruckFilterBar({
         apply({ ...values, q: search.trim(), [key]: e.target.value } as Values)
       }
     >
-      {key !== "status" && <NativeSelectOption value="">{label}</NativeSelectOption>}
+      {!(key in DEFAULTS) && <NativeSelectOption value="">{label}</NativeSelectOption>}
       {options.map(([value, text]) => (
         <NativeSelectOption key={value} value={value}>
           {text}
@@ -84,7 +84,7 @@ export function TruckFilterBar({
         value={search}
         onChange={(e) => onSearch(e.target.value)}
       />
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {select("size", "Any size", sizes.map((n) => [String(n), `${n} ft`]))}
         {select("ton", "Any ton", tons.map((n) => [String(n), `${n} ton`]))}
         {select("rotation", "Any rotation", DIVISIONS.map((d) => [d, d]))}
@@ -101,11 +101,16 @@ export function TruckFilterBar({
           ["inactive", "Inactive"],
           ["all", "Active and inactive"],
         ])}
+        {select("sort", "Sort", [
+          ["newest", "Newest first"],
+          ["call", "Good to call first"],
+          ["rating", "Best rating first"],
+        ])}
         <Button
           variant="ghost"
           onClick={() => {
             setSearch("");
-            apply(EMPTY);
+            apply({ ...DEFAULTS, chalan: values.chalan });
           }}
         >
           Clear

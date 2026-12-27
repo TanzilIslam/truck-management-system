@@ -15,7 +15,7 @@ import { z } from "zod";
 
 import { db } from "@/db";
 import { truckCalls, trucks } from "@/db/schema";
-import { getCallStatus } from "@/lib/call-status";
+import { getCallStatus, NEAR_DIVISION, RECENT_CALL_DAYS } from "@/lib/call-status";
 import { requireAdmin } from "@/lib/session";
 import type { TruckFilters } from "@/lib/truck-schema";
 
@@ -69,6 +69,21 @@ export async function getTrucks(filters: TruckFilters) {
     .limit(1)
     .as("last_call");
 
+  // The rules of getCallStatus() in SQL: good, then unknown, then skip.
+  const callStatusOrder = sql`case
+    when ${lastCall.calledAt} is null
+      or (now() at time zone 'Asia/Dhaka')::date
+        - (${lastCall.calledAt} at time zone 'Asia/Dhaka')::date > ${RECENT_CALL_DAYS}
+      or ${lastCall.division} = ${NEAR_DIVISION} then 0
+    when ${lastCall.division} is null then 1
+    else 2 end`;
+  const bestRating = sql`${trucks.rating} desc nulls last`;
+  const orderBy = {
+    newest: [],
+    call: [callStatusOrder, bestRating],
+    rating: [bestRating],
+  }[filters.sort];
+
   const rows = await db
     .select({
       id: trucks.id,
@@ -94,7 +109,7 @@ export async function getTrucks(filters: TruckFilters) {
     .from(trucks)
     .leftJoinLateral(lastCall, sql`true`)
     .where(where)
-    .orderBy(desc(trucks.createdAt), asc(trucks.id))
+    .orderBy(...orderBy, desc(trucks.createdAt), asc(trucks.id))
     .limit(PAGE_SIZE)
     .offset((page - 1) * PAGE_SIZE);
 

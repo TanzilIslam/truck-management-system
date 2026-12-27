@@ -52,3 +52,8 @@ export function fromDateTimeInput(value: string) {
 export function formatDay(day: string) {
   return formatDate(fromDateTimeInput(`${day}T00:00`));
 }
+
+/** Today in Bangladesh, as "2026-01-31". */
+export function today() {
+  return toDateTimeInput(new Date()).slice(0, 10);
+}

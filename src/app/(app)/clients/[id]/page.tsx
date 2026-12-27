@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { ChalanStatusBadge } from "@/components/chalan-status-badge";
+import { ChalanStatusBadge } from "@/components/chalans/chalan-status-badge";
 import { ClientDialog } from "@/components/clients/client-dialog";
 import { EmptyList } from "@/components/empty-list";
 import { PageHeader } from "@/components/page-header";
@@ -18,9 +18,11 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { formatDestination } from "@/lib/chalan-text";
 import { formatDay } from "@/lib/dates";
 import { formatTaka } from "@/lib/money";
-import { getClient, getClientChalans } from "@/server/clients";
+import { getChalansOf } from "@/server/chalans";
+import { getClient } from "@/server/clients";
 import { getMokams } from "@/server/mokams";
 
 export const metadata: Metadata = { title: "Client" };
@@ -28,7 +30,7 @@ export const metadata: Metadata = { title: "Client" };
 export default async function ClientPage({ params }: PageProps<"/clients/[id]">) {
   const client = await getClient((await params).id);
   if (!client) notFound();
-  const [chalans, mokams] = await Promise.all([getClientChalans(client.id), getMokams()]);
+  const [chalans, mokams] = await Promise.all([getChalansOf({ clientId: client.id }), getMokams()]);
   const clientMokams = mokams.filter((m) => client.mokamIds.includes(m.id));
 
   return (
@@ -77,25 +79,27 @@ export default async function ClientPage({ params }: PageProps<"/clients/[id]">)
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {chalans.map((chalan) => (
+                {chalans.map(({ chalan, productName, truck }) => (
                   <TableRow key={chalan.id}>
-                    <TableCell>{chalan.date ? formatDay(chalan.date) : "–"}</TableCell>
                     <TableCell>
-                      <p>
-                        {[chalan.destinationDetails, chalan.destination].filter(Boolean).join(", ")}
-                      </p>
+                      <Link href={`/chalans/${chalan.id}`} className="font-medium hover:underline">
+                        {chalan.date ? formatDay(chalan.date) : `#${chalan.id}`}
+                      </Link>
+                    </TableCell>
+                    <TableCell>
+                      <p>{formatDestination(chalan)}</p>
                       <p className="text-muted-foreground">{chalan.receiverName}</p>
                     </TableCell>
                     <TableCell>
-                      <p>{chalan.productName ?? "–"}</p>
+                      <p>{productName ?? "–"}</p>
                       {chalan.quantity !== null && (
                         <p className="text-muted-foreground">{chalan.quantity} ton</p>
                       )}
                     </TableCell>
                     <TableCell>
-                      {chalan.truck ? (
-                        <Link href={`/trucks/${chalan.truck.id}`} className="hover:underline">
-                          {truckTitle(chalan.truck)}
+                      {truck ? (
+                        <Link href={`/trucks/${truck.id}`} className="hover:underline">
+                          {truckTitle(truck)}
                         </Link>
                       ) : (
                         "–"

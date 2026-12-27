@@ -9,6 +9,7 @@ export const NEAR_DIVISION: Division = "Barishal";
 
 export type CallStatus = "good" | "skip" | "unknown";
 
+/** callStatusOrder in src/server/trucks.ts sorts by these same rules. */
 export function getCallStatus(
   lastCall: { calledAt: Date; division: string | null } | null,
   now = new Date(),
