@@ -4,50 +4,48 @@ import { useRouter } from "next/navigation";
 import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 
 import { FilterBar } from "@/components/filter-bar";
+import { SavedSearches } from "@/components/trucks/saved-searches";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { DIVISIONS } from "@/lib/geo";
 import { TRUCK_TYPES } from "@/lib/options";
-import type { TruckFilters } from "@/lib/truck-schema";
-
-type Values = Omit<TruckFilters, "page">;
-
-const DEFAULTS = { status: "active", sort: "newest" } as const;
-
-function toParams(values: Values) {
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(values)) {
-    if (value && value !== DEFAULTS[key as keyof typeof DEFAULTS]) {
-      params.set(key, String(value));
-    }
-  }
-  return params;
-}
-
-function toUrl(values: Values) {
-  const query = toParams(values).toString();
-  return query ? `/trucks?${query}` : "/trucks";
-}
+import {
+  DEFAULTS,
+  toParams,
+  toUrl,
+  writeCookie,
+  writeSavedSearches,
+  type SavedSearch,
+  type TruckSearch,
+} from "@/lib/truck-search";
 
 export function TruckFilterBar({
   filters,
+  savedSearches,
   sizes,
   tons,
 }: {
-  filters: Values;
+  filters: TruckSearch;
+  savedSearches: SavedSearch[];
   sizes: number[];
   tons: number[];
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [values, setValues] = useOptimistic(filters);
+  const [searches, setSearches] = useState(savedSearches);
   const [search, setSearch] = useState(filters.q ?? "");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  function apply(next: Values) {
+  function apply(next: TruckSearch) {
     clearTimeout(timer.current);
+    // Opening the trucks page again brings these filters back.
+    writeCookie(
+      "lastSearch",
+      toParams({ ...next, q: undefined, chalan: undefined }).toString(),
+    );
     startTransition(() => {
       setValues(next);
       router.replace(toUrl(next), { scroll: false });
@@ -60,14 +58,21 @@ export function TruckFilterBar({
     timer.current = setTimeout(() => apply({ ...values, q: text.trim() }), 350);
   }
 
+  function onSearchesChange(next: SavedSearch[]) {
+    setSearches(next);
+    writeSavedSearches(next);
+    // The trucks in the list also show which searches they fit.
+    startTransition(() => router.refresh());
+  }
+
   // Selects also apply any search text still waiting for its timer.
-  const select = (key: keyof Values, label: string, options: [string, string][]) => (
+  const select = (key: keyof TruckSearch, label: string, options: [string, string][]) => (
     <NativeSelect
       aria-label={label}
       className="w-full"
       value={String(values[key] ?? "")}
       onChange={(e) =>
-        apply({ ...values, q: search.trim(), [key]: e.target.value } as Values)
+        apply({ ...values, q: search.trim(), [key]: e.target.value } as TruckSearch)
       }
     >
       {!(key in DEFAULTS) && <NativeSelectOption value="">{label}</NativeSelectOption>}
@@ -100,6 +105,17 @@ export function TruckFilterBar({
           onChange={(e) => onSearch(e.target.value)}
         />
       }
+      below={
+        <SavedSearches
+          searches={searches}
+          current={values}
+          onSelect={(saved) => {
+            setSearch("");
+            apply({ ...values, q: undefined, ...saved });
+          }}
+          onChange={onSearchesChange}
+        />
+      }
     >
       {select("size", "Any size", sizes.map((n) => [String(n), `${n} ft`]))}
       {select("ton", "Any ton", tons.map((n) => [String(n), `${n} ton`]))}
@@ -118,9 +134,13 @@ export function TruckFilterBar({
         ["all", "Active and inactive"],
       ])}
       {select("sort", "Sort", [
-        ["newest", "Newest first"],
         ["call", "Good to call first"],
+        ["newest", "Newest first"],
         ["rating", "Best rating first"],
+      ])}
+      {select("away", "Drivers away from Bhola", [
+        ["hide", "Hide if away"],
+        ["show", "Show if away"],
       ])}
     </FilterBar>
   );

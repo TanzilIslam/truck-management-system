@@ -9,20 +9,27 @@ import { TruckActions } from "@/components/trucks/truck-actions";
 import { formatSpecs, Rating, truckTitle } from "@/components/trucks/truck-summary";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { matchesSavedSearch, searchLabel, type SavedSearch } from "@/lib/truck-search";
 import type { TruckListItem } from "@/server/trucks";
 
 export function TruckList({
   trucks,
   chalanId,
+  otherSearches,
 }: {
   trucks: TruckListItem[];
   /** Set while choosing a truck for this chalan. */
   chalanId?: number;
+  /** Saved searches that are not selected now. */
+  otherSearches: SavedSearch[];
 }) {
+  // Without overflow-anchor the page would scroll along with a truck that moves
+  // in the list after a call.
   return (
-    <ul className="divide-y rounded-xl border bg-card">
+    <ul className="divide-y rounded-xl border bg-card [overflow-anchor:none]">
       {trucks.map((truck) => {
         const title = truckTitle(truck);
+        const fits = otherSearches.filter((search) => matchesSavedSearch(search, truck));
         return (
           <li
             key={truck.id}
@@ -46,6 +53,9 @@ export function TruckList({
               <div className="space-y-1">
                 {truck.truckNumber && <p>{truck.truckNumber}</p>}
                 <p className="text-muted-foreground">{formatSpecs(truck)}</p>
+                {fits.length > 0 && (
+                  <p className="font-medium">Also fits: {fits.map(searchLabel).join(", ")}</p>
+                )}
               </div>
             </div>
 

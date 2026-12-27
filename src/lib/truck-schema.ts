@@ -67,7 +67,9 @@ export const truckFiltersSchema = z.object({
   type: param(z.enum(TRUCK_TYPES)),
   rating: param(z.coerce.number().int().min(1).max(5)),
   status: z.enum(["active", "inactive", "all"]).catch("active"),
-  sort: z.enum(["newest", "call", "rating"]).catch("newest"),
+  sort: z.enum(["call", "newest", "rating"]).catch("call"),
+  /** Trucks whose driver was just called and is away from Bhola. */
+  away: z.enum(["hide", "show"]).catch("hide"),
   /** Set while choosing a truck for this chalan. */
   chalan: param(z.coerce.number().int().positive()),
   page: z.coerce.number().int().min(1).max(100_000).catch(1),

@@ -57,10 +57,6 @@ export async function getTrucks(filters: TruckFilters) {
   await requireAdmin();
 
   const where = buildWhere(filters);
-  const total = await db.$count(trucks, where);
-  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const page = Math.min(filters.page, pageCount);
-
   const lastCall = db
     .select()
     .from(truckCalls)
@@ -69,14 +65,33 @@ export async function getTrucks(filters: TruckFilters) {
     .limit(1)
     .as("last_call");
 
-  // The rules of getCallStatus() in SQL: good, then unknown, then skip.
-  const callStatusOrder = sql`case
+  // The rules of getCallStatus() in SQL: good, then unknown, then skip. Among
+  // the good ones, drivers who just said they are near come first.
+  const callStatusOrder = sql<number>`case
     when ${lastCall.calledAt} is null
       or (now() at time zone 'Asia/Dhaka')::date
-        - (${lastCall.calledAt} at time zone 'Asia/Dhaka')::date > ${RECENT_CALL_DAYS}
-      or ${lastCall.division} = ${NEAR_DIVISION} then 0
-    when ${lastCall.division} is null then 1
-    else 2 end`;
+        - (${lastCall.calledAt} at time zone 'Asia/Dhaka')::date > ${RECENT_CALL_DAYS} then 1
+    when ${lastCall.division} = ${NEAR_DIVISION} then 0
+    when ${lastCall.division} is null then 2
+    else 3 end`;
+  const isAway = sql`${callStatusOrder} = 3`;
+
+  const [counts] = await db
+    .select({
+      all: sql<number>`count(*)::int`,
+      away: sql<number>`(count(*) filter (where ${isAway}))::int`,
+    })
+    .from(trucks)
+    .leftJoinLateral(lastCall, sql`true`)
+    .where(where);
+
+  // A search for one truck must find it, wherever it is.
+  const hideAway = filters.away === "hide" && !filters.q;
+  const hiddenCount = hideAway ? counts.away : 0;
+  const total = counts.all - hiddenCount;
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const page = Math.min(filters.page, pageCount);
+
   const bestRating = sql`${trucks.rating} desc nulls last`;
   const orderBy = {
     newest: [],
@@ -93,6 +108,7 @@ export async function getTrucks(filters: TruckFilters) {
       truckSize: trucks.truckSize,
       truckLoadCapacity: trucks.truckLoadCapacity,
       truckType: trucks.truckType,
+      truckRotation: trucks.truckRotation,
       driverName: trucks.driverName,
       driverPhoneNumber: trucks.driverPhoneNumber,
       driverAddressDistrict: trucks.driverAddressDistrict,
@@ -108,13 +124,15 @@ export async function getTrucks(filters: TruckFilters) {
     })
     .from(trucks)
     .leftJoinLateral(lastCall, sql`true`)
-    .where(where)
+    .where(hideAway ? and(where, sql`not ${isAway}`) : where)
     .orderBy(...orderBy, desc(trucks.createdAt), asc(trucks.id))
     .limit(PAGE_SIZE)
     .offset((page - 1) * PAGE_SIZE);
 
   return {
     total,
+    awayCount: counts.away,
+    hiddenCount,
     page,
     pageCount,
     trucks: rows.map((row) => ({

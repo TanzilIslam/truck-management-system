@@ -23,18 +23,22 @@ export function FilterBar({
   activeCount,
   onClear,
   pending,
+  below,
   children,
 }: {
   search?: ReactNode;
   activeCount: number;
   onClear: () => void;
   pending: boolean;
+  /** Stays in view on phones, together with the search. */
+  below?: ReactNode;
   children: ReactNode;
 }) {
   return (
     <div
       className="md:space-y-3 max-md:sticky max-md:top-0 max-md:z-20 max-md:-mx-4 max-md:-mt-2 max-md:mb-2 max-md:bg-background max-md:px-4 max-md:py-2"
-      aria-busy={pending}>
+      aria-busy={pending}
+    >
       <div className="flex gap-2 empty:hidden">
         {search}
         <Dialog>
@@ -62,10 +66,11 @@ export function FilterBar({
       </div>
       <div className="hidden grid-cols-4 items-end gap-2 md:grid">
         {children}
-        <Button variant="ghost" onClick={onClear}>
+        <Button variant="ghost" className="justify-self-start" onClick={onClear}>
           Clear
         </Button>
       </div>
+      {below}
     </div>
   );
 }

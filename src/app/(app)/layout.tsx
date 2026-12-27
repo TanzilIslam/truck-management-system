@@ -5,7 +5,9 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
+import { UnfinishedCall } from "@/components/trucks/unfinished-call";
 import { requireAdmin } from "@/lib/session";
+import { getOpenCall } from "@/server/truck-search";
 
 export default async function AppLayout({
   children,
@@ -24,6 +26,7 @@ export default async function AppLayout({
         <div className="flex-1 p-4 max-md:pb-18 md:p-6">{children}</div>
       </SidebarInset>
       <BottomNav />
+      <UnfinishedCall initialCall={await getOpenCall()} />
     </SidebarProvider>
   );
 }
