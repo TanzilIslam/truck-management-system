@@ -76,7 +76,7 @@ export function ChalanList({
             <div className="col-span-2 flex min-h-9 items-center gap-1 md:hidden">
               {truck && (
                 <span className="relative z-10 -ml-2.5 [&_svg:not([class*='size-'])]:size-5">
-                  <ChalanDriverPhone truck={truck} iconOnly />
+                  <ChalanDriverPhone truck={truck} show="icon" />
                 </span>
               )}
               {driver}

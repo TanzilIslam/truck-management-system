@@ -28,12 +28,14 @@ export function CallButton({
   phone,
   variant,
   iconOnly,
+  label = "Call",
   className,
   onClick,
 }: {
   phone: string | null;
   variant?: "default" | "outline" | "ghost";
   iconOnly?: boolean;
+  label?: string;
   className?: string;
   onClick?: OnClick;
 }) {
@@ -48,7 +50,7 @@ export function CallButton({
     >
       <a href={telUrl(number)} onClick={onClick && ((event) => onClick(event, number))}>
         <PhoneIcon />
-        <span className={iconOnly ? "sr-only" : undefined}>Call</span>
+        <span className={iconOnly ? "sr-only" : undefined}>{label}</span>
       </a>
     </Button>
   );

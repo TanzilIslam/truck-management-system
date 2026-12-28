@@ -131,14 +131,26 @@ export function TruckPhone({ phone, target }: { phone: string | null; target: Ca
   return <PhoneLink phone={phone} onClick={(event, number) => onCall(event, target, number)} />;
 }
 
-/** Only the call button, for lists on phones. */
-export function TruckCallButton({ phone, target }: { phone: string | null; target: CallTarget }) {
+/** Only the call button. It has an icon when there is no label. Phones only. */
+export function TruckCallButton({
+  phone,
+  target,
+  label,
+  className,
+}: {
+  phone: string | null;
+  target: CallTarget;
+  label?: string;
+  className?: string;
+}) {
   const { onCall } = useCallLog();
   return (
     <CallButton
       phone={phone}
-      variant="ghost"
-      iconOnly
+      variant={label ? "default" : "ghost"}
+      iconOnly={!label}
+      label={label}
+      className={className}
       onClick={(event, number) => onCall(event, target, number)}
     />
   );

@@ -6,7 +6,7 @@ import { TruckCallButton, TruckPhone } from "@/components/trucks/call-log";
  */
 export function ChalanDriverPhone({
   truck,
-  iconOnly,
+  show = "number",
 }: {
   truck: {
     id: string;
@@ -14,14 +14,16 @@ export function ChalanDriverPhone({
     driverPhoneNumber: string | null;
     ownerPhoneNumber: string | null;
   };
-  /** A call button without the number, for lists on phones. */
-  iconOnly?: boolean;
+  /** "icon" and "button" are only visible on phones. */
+  show?: "number" | "icon" | "button";
 }) {
-  const Phone = iconOnly ? TruckCallButton : TruckPhone;
-  return (
-    <Phone
-      phone={truck.driverPhoneNumber ?? truck.ownerPhoneNumber}
-      target={{ truckId: truck.id, driverName: truck.driverName, warning: null }}
-    />
-  );
+  const props = {
+    phone: truck.driverPhoneNumber ?? truck.ownerPhoneNumber,
+    target: { truckId: truck.id, driverName: truck.driverName, warning: null },
+  };
+  if (show === "icon") return <TruckCallButton {...props} />;
+  if (show === "button") {
+    return <TruckCallButton {...props} label="Call driver" className="flex-1" />;
+  }
+  return <TruckPhone {...props} />;
 }

@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 export type DetailRow = [label: string, value: ReactNode];
@@ -25,22 +24,5 @@ export function DetailsList({ rows, className }: { rows: DetailRow[]; className?
           </div>
         ))}
     </dl>
-  );
-}
-
-export function DetailsCard({ title, rows }: { title: string; rows: DetailRow[] }) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        {rows.some(([, value]) => value) ? (
-          <DetailsList rows={rows} />
-        ) : (
-          <p className="text-sm text-muted-foreground">Nothing added yet.</p>
-        )}
-      </CardContent>
-    </Card>
   );
 }
