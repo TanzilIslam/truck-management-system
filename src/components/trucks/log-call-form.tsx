@@ -3,9 +3,10 @@
 import { useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { PlaceFields } from "@/components/place-fields";
+import { QuickPick } from "@/components/quick-pick";
 import { ArrivalPicker } from "@/components/trucks/arrival-picker";
 import { CallTimePicker } from "@/components/trucks/call-time-picker";
-import { NotePicker } from "@/components/trucks/note-picker";
 import { Button } from "@/components/ui/button";
 import {
   DialogContent,
@@ -13,14 +14,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Field, FieldError, FieldGroup, FieldLabel, FieldTitle } from "@/components/ui/field";
-import {
-  NativeSelect,
-  NativeSelectOptGroup,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
+import { Field, FieldError, FieldGroup, FieldTitle } from "@/components/ui/field";
 import { HOME, LOCATION_LABELS } from "@/lib/call-status";
-import { DIVISIONS, districtsOf } from "@/lib/geo";
 import { logCall } from "@/server/truck-actions";
 
 const NO_PLACE = { division: "", district: "" };
@@ -45,12 +40,6 @@ export function LogCallForm({
   const [pending, startTransition] = useTransition();
 
   const isHome = place.district === HOME.district;
-
-  /** The district decides the division. */
-  function onDistrictChange(district: string) {
-    const division = DIVISIONS.find((name) => districtsOf(name).includes(district));
-    setPlace({ district, division: division ?? "" });
-  }
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -79,48 +68,12 @@ export function LogCallForm({
       <form onSubmit={onSubmit}>
         <FieldGroup>
           <div className="grid grid-cols-2 gap-4">
-            <Field>
-              <FieldLabel htmlFor="district">District</FieldLabel>
-              <NativeSelect
-                id="district"
-                name="district"
-                className="w-full"
-                value={place.district}
-                onChange={(e) => onDistrictChange(e.target.value)}
-              >
-                <NativeSelectOption value="">Not set</NativeSelectOption>
-                {/* First, because it is the most common answer. */}
-                <NativeSelectOption value={HOME.district}>{HOME.district}</NativeSelectOption>
-                {DIVISIONS.map((division) => (
-                  <NativeSelectOptGroup key={division} label={division}>
-                    {districtsOf(division)
-                      .filter((district) => district !== HOME.district)
-                      .map((district) => (
-                        <NativeSelectOption key={district} value={district}>
-                          {district}
-                        </NativeSelectOption>
-                      ))}
-                  </NativeSelectOptGroup>
-                ))}
-              </NativeSelect>
-            </Field>
-            <Field>
-              <FieldLabel htmlFor="division">Division</FieldLabel>
-              <NativeSelect
-                id="division"
-                name="division"
-                className="w-full"
-                value={place.division}
-                onChange={(e) => setPlace({ division: e.target.value, district: "" })}
-              >
-                <NativeSelectOption value="">Not set</NativeSelectOption>
-                {DIVISIONS.map((division) => (
-                  <NativeSelectOption key={division} value={division}>
-                    {division}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
-            </Field>
+            <PlaceFields
+              divisionName="division"
+              districtName="district"
+              value={place}
+              onChange={setPlace}
+            />
           </div>
           {!isHome && (
             <Field>
@@ -128,10 +81,12 @@ export function LogCallForm({
               <ArrivalPicker value={arrivesOn} onChange={setArrivesOn} />
             </Field>
           )}
-          <Field>
-            <FieldTitle>Note</FieldTitle>
-            <NotePicker />
-          </Field>
+          <QuickPick
+            name="note"
+            label="Note"
+            options={["Not answered", "Free tomorrow"]}
+            other={{ maxLength: 500 }}
+          />
           {error && <FieldError>{error}</FieldError>}
           <DialogFooter className="flex-row items-center justify-between sm:justify-between">
             <CallTimePicker calledAt={calledAt} />

@@ -1,29 +1,30 @@
 "use client";
 
+import { ChevronDownIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
 
-import { CheckboxGroup } from "@/components/checkbox-group";
 import { FormFooter } from "@/components/form-footer";
 import { PlaceFields } from "@/components/place-fields";
+import { QuickPick } from "@/components/quick-pick";
 import { TextField } from "@/components/text-field";
+import { RatingPicker } from "@/components/trucks/rating-picker";
+import { RotationPicker } from "@/components/trucks/rotation-picker";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import type { trucks } from "@/db/schema";
 import type { FieldErrors } from "@/lib/form-schema";
-import { DIVISIONS } from "@/lib/geo";
 import { TRUCK_TYPES } from "@/lib/options";
 import { saveTruck } from "@/server/truck-actions";
 
 type Truck = typeof trucks.$inferSelect;
 
-const SIZES = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 21.5, 23];
+const COMMON_SIZES = ["14", "17", "20", "23"];
 const COMPANIES = [
   "Tata Motors", "Ashok Leyland", "Isuzu Motors", "Hino Motors", "Eicher Motors",
   "Mahindra & Mahindra", "Volvo Trucks", "Foton Motor", "Dongfeng Motor", "FAW Group",
@@ -37,6 +38,17 @@ type Person = {
   district: string;
   address: string;
 };
+
+const NOBODY: Person = { name: "", phone: "", division: "", district: "", address: "" };
+
+/** Shown only after a tap, because they are rarely known. */
+const MORE_DETAILS = [
+  "truckCompany",
+  "truckModel",
+  "truckColor",
+  "truckCabinetColor",
+  "specialIdentity",
+] as const;
 
 function PersonFields({
   prefix,
@@ -100,13 +112,19 @@ export function TruckForm({ truck }: { truck?: Truck }) {
     district: truck?.driverAddressDistrict ?? "",
     address: truck?.driverAddress ?? "",
   });
-  const [owner, setOwner] = useState<Person>({
+  const savedOwner: Person = {
     name: truck?.ownerName ?? "",
     phone: truck?.ownerPhoneNumber ?? "",
     division: truck?.ownerAddressDivision ?? "",
     district: truck?.ownerAddressDistrict ?? "",
     address: truck?.ownerAddress ?? "",
-  });
+  };
+  const [ownerIsDriver, setOwnerIsDriver] = useState(
+    // An owner that was never filled in stays empty when editing.
+    !truck || JSON.stringify(savedOwner) === JSON.stringify(driver),
+  );
+  const [owner, setOwner] = useState<Person>(ownerIsDriver ? NOBODY : savedOwner);
+  const showMore = MORE_DETAILS.some((name) => truck?.[name] || errors[name]);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -146,74 +164,83 @@ export function TruckForm({ truck }: { truck?: Truck }) {
         </CardHeader>
         <CardContent>
           <FieldGroup>
+            <TextField name="truckNumber" label="Truck number" errors={errors} defaultValue={truck?.truckNumber ?? ""} />
+            <QuickPick
+              name="truckSize"
+              label="Size (feet)"
+              options={COMMON_SIZES}
+              defaultValue={String(truck?.truckSize ?? "")}
+              other={{ type: "number", step: "any", min: "0" }}
+              error={errors.truckSize?.[0]}
+            />
             <div className="grid grid-cols-2 gap-x-4 gap-y-5 max-md:gap-3">
-              <TextField name="truckNumber" label="Truck number" errors={errors} defaultValue={truck?.truckNumber ?? ""} />
-              <Field>
-                <FieldLabel htmlFor="truckType">Type</FieldLabel>
-                <NativeSelect id="truckType" name="truckType" className="w-full" defaultValue={truck?.truckType ?? ""}>
-                  <NativeSelectOption value="">Not set</NativeSelectOption>
-                  {TRUCK_TYPES.map((type) => (
-                    <NativeSelectOption key={type}>{type}</NativeSelectOption>
-                  ))}
-                </NativeSelect>
-              </Field>
-              <TextField name="truckSize" label="Size (feet)" type="number" step="any" min="0" list="truck-sizes" errors={errors} defaultValue={truck?.truckSize ?? ""} />
+              <QuickPick
+                name="truckType"
+                label="Type"
+                options={TRUCK_TYPES}
+                defaultValue={truck?.truckType ?? ""}
+              />
               <TextField name="truckLoadCapacity" label="Load capacity (ton)" type="number" step="any" min="0" errors={errors} defaultValue={truck?.truckLoadCapacity ?? ""} />
             </div>
-            <datalist id="truck-sizes">
-              {SIZES.map((size) => <option key={size} value={size} />)}
-            </datalist>
+            <RotationPicker defaultValue={truck?.truckRotation} />
+            <RatingPicker defaultValue={truck?.rating ?? null} />
 
-            <CheckboxGroup
-              name="truckRotation"
-              legend="Rotation (where this truck goes)"
-              options={DIVISIONS.map((d) => ({ value: d, label: d }))}
-              selected={truck?.truckRotation}
-              className="sm:grid-cols-4"
-            />
-
-            <div className="grid grid-cols-2 gap-x-4 gap-y-5 max-md:gap-3">
-              <TextField name="truckCompany" label="Company" list="truck-companies" errors={errors} defaultValue={truck?.truckCompany ?? ""} />
-              <TextField name="truckModel" label="Model" errors={errors} defaultValue={truck?.truckModel ?? ""} />
-              <TextField name="truckColor" label="Body color" errors={errors} defaultValue={truck?.truckColor ?? ""} />
-              <TextField name="truckCabinetColor" label="Cabinet color" errors={errors} defaultValue={truck?.truckCabinetColor ?? ""} />
-              <TextField name="specialIdentity" label="Special identity" errors={errors} defaultValue={truck?.specialIdentity ?? ""} />
-              <Field>
-                <FieldLabel htmlFor="rating">Rating</FieldLabel>
-                <NativeSelect id="rating" name="rating" className="w-full" defaultValue={truck?.rating ?? ""}>
-                  <NativeSelectOption value="">Not rated</NativeSelectOption>
-                  {[5, 4, 3, 2, 1].map((n) => (
-                    <NativeSelectOption key={n} value={n}>
-                      {n} {n === 1 ? "star" : "stars"}
-                    </NativeSelectOption>
-                  ))}
-                </NativeSelect>
-              </Field>
-            </div>
+            <details open={showMore} className="group">
+              <summary className="flex cursor-pointer list-none items-center justify-between rounded-md text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:min-h-9 [&::-webkit-details-marker]:hidden">
+                More details
+                <ChevronDownIcon className="size-4 text-muted-foreground group-open:rotate-180" />
+              </summary>
+              <div className="grid grid-cols-2 gap-x-4 gap-y-5 pt-3 max-md:gap-3">
+                <TextField name="truckCompany" label="Company" list="truck-companies" errors={errors} defaultValue={truck?.truckCompany ?? ""} />
+                <TextField name="truckModel" label="Model" errors={errors} defaultValue={truck?.truckModel ?? ""} />
+                <TextField name="truckColor" label="Body color" errors={errors} defaultValue={truck?.truckColor ?? ""} />
+                <TextField name="truckCabinetColor" label="Cabinet color" errors={errors} defaultValue={truck?.truckCabinetColor ?? ""} />
+                <TextField className="col-span-2" name="specialIdentity" label="Special identity" errors={errors} defaultValue={truck?.specialIdentity ?? ""} />
+              </div>
+            </details>
             <datalist id="truck-companies">
               {COMPANIES.map((company) => <option key={company} value={company} />)}
             </datalist>
 
-            <Field orientation="horizontal">
-              <Checkbox id="isActive" name="isActive" defaultChecked={truck?.isActive ?? true} />
-              <FieldLabel htmlFor="isActive" className="flex-1 pointer-coarse:py-2">Active</FieldLabel>
-            </Field>
+            {truck ? (
+              <Field orientation="horizontal">
+                <Checkbox id="isActive" name="isActive" defaultChecked={truck.isActive} />
+                <FieldLabel htmlFor="isActive" className="flex-1 pointer-coarse:py-2">Active</FieldLabel>
+              </Field>
+            ) : (
+              <input type="hidden" name="isActive" value="on" />
+            )}
           </FieldGroup>
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader>
+        <CardHeader className="items-center">
           <CardTitle>Owner</CardTitle>
-          <CardAction>
-            <Button type="button" variant="outline" size="sm" onClick={() => setOwner(driver)}>
+          <CardAction className="row-span-1 flex items-center gap-2 self-center">
+            <Checkbox
+              id="ownerIsDriver"
+              checked={ownerIsDriver}
+              onCheckedChange={(checked) => setOwnerIsDriver(checked === true)}
+            />
+            <FieldLabel htmlFor="ownerIsDriver" className="pointer-coarse:py-2">
               Same as driver
-            </Button>
+            </FieldLabel>
           </CardAction>
         </CardHeader>
-        <CardContent>
-          <PersonFields prefix="owner" value={owner} onChange={setOwner} errors={errors} />
-        </CardContent>
+        {ownerIsDriver ? (
+          <>
+            <input type="hidden" name="ownerName" value={driver.name} />
+            <input type="hidden" name="ownerPhoneNumber" value={driver.phone} />
+            <input type="hidden" name="ownerAddressDivision" value={driver.division} />
+            <input type="hidden" name="ownerAddressDistrict" value={driver.district} />
+            <input type="hidden" name="ownerAddress" value={driver.address} />
+          </>
+        ) : (
+          <CardContent>
+            <PersonFields prefix="owner" value={owner} onChange={setOwner} errors={errors} />
+          </CardContent>
+        )}
       </Card>
 
       <FormFooter>
