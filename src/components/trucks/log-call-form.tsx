@@ -14,7 +14,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldGroup, FieldLabel, FieldTitle } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import {
   NativeSelect,
   NativeSelectOptGroup,
@@ -123,10 +122,6 @@ export function LogCallForm({
               </NativeSelect>
             </Field>
           </div>
-          <Field>
-            <FieldLabel htmlFor="area">City or area</FieldLabel>
-            <Input id="area" name="area" maxLength={200} />
-          </Field>
           {!isHome && (
             <Field>
               <FieldTitle>Coming to Bhola</FieldTitle>
