@@ -1,38 +1,22 @@
 "use client";
 
-import { PhoneCallIcon, PhoneIcon } from "lucide-react";
-import { useRef, useState, useTransition, type FormEvent } from "react";
+import { useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
 
-import { CallButton } from "@/components/phone-link";
 import { PlaceFields } from "@/components/place-fields";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { HOME, LOCATION_LABELS } from "@/lib/call-status";
 import { dayFromNow, toDateTimeInput } from "@/lib/dates";
 import { DIVISIONS } from "@/lib/geo";
-import { writeCookie } from "@/lib/truck-search";
 import { logCall } from "@/server/truck-actions";
 
 const NO_PLACE = { division: "", district: "" };
@@ -44,100 +28,6 @@ const QUICK_PLACES = [
 ];
 
 const QUICK_ARRIVALS = ["Today", "Tomorrow", "2 days", "3 days"];
-
-/**
- * The call and log buttons. Calling also opens the log, so it is ready when
- * coming back from the phone app.
- */
-export function LogCallDialog({
-  truckId,
-  driverName,
-  phone,
-  fits,
-  warning,
-  callFirst,
-}: {
-  truckId: string;
-  driverName: string | null;
-  phone: string | null;
-  /** The saved searches that this truck fits. */
-  fits: string[];
-  /** Asks before calling, when a call would only disturb the driver. */
-  warning: string | null;
-  /** Makes calling the main button. */
-  callFirst: boolean;
-}) {
-  const [calledAt, setCalledAt] = useState<number | null>(null);
-  const logButton = useRef<HTMLButtonElement>(null);
-
-  function onCall() {
-    const now = Date.now();
-    setCalledAt(now);
-    // Android can close the browser during the call. UnfinishedCall reads this.
-    writeCookie("openCall", JSON.stringify({ truckId, driverName, fits, calledAt: now }));
-  }
-
-  function close() {
-    setCalledAt(null);
-    writeCookie("openCall", "");
-  }
-
-  return (
-    <Dialog
-      open={calledAt !== null}
-      onOpenChange={(open) => (open ? setCalledAt(Date.now()) : close())}
-    >
-      {warning && phone ? (
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button variant="outline" className="md:hidden">
-              <PhoneIcon />
-              Call
-            </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Call {driverName ?? "this driver"} again?</AlertDialogTitle>
-              <AlertDialogDescription>{warning}</AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel variant="default">Don&apos;t call</AlertDialogCancel>
-              <AlertDialogAction asChild>
-                <CallButton phone={phone} variant="outline" onClick={onCall} />
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      ) : (
-        <CallButton
-          phone={phone}
-          variant={callFirst ? "default" : "outline"}
-          onClick={onCall}
-        />
-      )}
-      <DialogTrigger asChild>
-        <Button ref={logButton} variant="outline">
-          <PhoneCallIcon />
-          Log call
-        </Button>
-      </DialogTrigger>
-      {calledAt !== null && (
-        <LogCallForm
-          truckId={truckId}
-          driverName={driverName}
-          fits={fits}
-          calledAt={calledAt}
-          onDone={close}
-          onCloseAutoFocus={(event) => {
-            // The truck can move in the list, and the page must not follow it.
-            event.preventDefault();
-            logButton.current?.focus({ preventScroll: true });
-          }}
-        />
-      )}
-    </Dialog>
-  );
-}
 
 /** The content of a dialog. */
 export function LogCallForm({
@@ -153,7 +43,7 @@ export function LogCallForm({
   fits: string[];
   calledAt: number;
   onDone: () => void;
-  onCloseAutoFocus?: (event: Event) => void;
+  onCloseAutoFocus: (event: Event) => void;
 }) {
   const [place, setPlace] = useState(NO_PLACE);
   const [arrivesOn, setArrivesOn] = useState("");

@@ -5,9 +5,9 @@ import { notFound } from "next/navigation";
 
 import { ChalanStatusBadge } from "@/components/chalans/chalan-status-badge";
 import { DetailsCard } from "@/components/details";
-import { PhoneLink } from "@/components/phone-link";
 import { RowLink } from "@/components/row-link";
 import { CallHistory } from "@/components/trucks/call-history";
+import { TruckPhone } from "@/components/trucks/call-log";
 import { CallStatusBadge } from "@/components/trucks/call-status-badge";
 import { DeleteTruckButton } from "@/components/trucks/delete-truck-button";
 import { TruckActions } from "@/components/trucks/truck-actions";
@@ -17,9 +17,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDestination } from "@/lib/chalan-text";
+import { getCallTarget } from "@/lib/call-target";
 import { formatDay } from "@/lib/dates";
 import { formatPlace } from "@/lib/place";
-import { matchesSavedSearch, searchLabel } from "@/lib/truck-search";
 import { getChalansOf } from "@/server/chalans";
 import { getSearchMemory } from "@/server/truck-search";
 import { getTruck, getTruckCalls } from "@/server/trucks";
@@ -48,6 +48,7 @@ export default async function TruckPage({ params }: PageProps<"/trucks/[id]">) {
     getSearchMemory(),
   ]);
   const title = truckTitle(truck);
+  const target = getCallTarget(truck, callStatus, calls[0] ?? null, savedSearches);
 
   return (
     <div className="mx-auto max-w-5xl space-y-4">
@@ -63,11 +64,7 @@ export default async function TruckPage({ params }: PageProps<"/trucks/[id]">) {
         <div className="max-md:order-last max-md:w-full">
           <TruckActions
             truck={truck}
-            callStatus={callStatus}
-            lastCall={calls[0] ?? null}
-            fits={savedSearches
-              .filter((search) => matchesSavedSearch(search, truck))
-              .map(searchLabel)}
+            target={target}
           />
         </div>
         <div className="flex items-center gap-1 pointer-coarse:gap-2">
@@ -140,7 +137,7 @@ export default async function TruckPage({ params }: PageProps<"/trucks/[id]">) {
             title="Driver"
             rows={[
               ["Name", truck.driverName],
-              ["Phone", truck.driverPhoneNumber && <PhoneLink phone={truck.driverPhoneNumber} />],
+              ["Phone", truck.driverPhoneNumber && <TruckPhone phone={truck.driverPhoneNumber} target={target} />],
               ["Address", address(truck.driverAddress, truck.driverAddressDistrict, truck.driverAddressDivision)],
             ]}
           />
@@ -148,7 +145,7 @@ export default async function TruckPage({ params }: PageProps<"/trucks/[id]">) {
             title="Owner"
             rows={[
               ["Name", truck.ownerName],
-              ["Phone", truck.ownerPhoneNumber && <PhoneLink phone={truck.ownerPhoneNumber} />],
+              ["Phone", truck.ownerPhoneNumber && <TruckPhone phone={truck.ownerPhoneNumber} target={target} />],
               ["Address", address(truck.ownerAddress, truck.ownerAddressDistrict, truck.ownerAddressDivision)],
             ]}
           />

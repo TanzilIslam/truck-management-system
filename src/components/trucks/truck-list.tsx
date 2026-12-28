@@ -1,14 +1,15 @@
 import { PencilIcon } from "lucide-react";
 import Link from "next/link";
 
-import { PhoneLink } from "@/components/phone-link";
 import { RowLink } from "@/components/row-link";
+import { TruckPhone } from "@/components/trucks/call-log";
 import { DeleteTruckButton } from "@/components/trucks/delete-truck-button";
 import { LastCall } from "@/components/trucks/last-call";
 import { TruckActions } from "@/components/trucks/truck-actions";
 import { formatSpecs, Rating, truckTitle } from "@/components/trucks/truck-summary";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { getCallTarget } from "@/lib/call-target";
 import { matchesSavedSearch, searchKey, searchLabel, type SavedSearch } from "@/lib/truck-search";
 import type { TruckListItem } from "@/server/trucks";
 
@@ -31,8 +32,10 @@ export function TruckList({
     <ul className="divide-y rounded-xl border bg-card [overflow-anchor:none]">
       {trucks.map((truck) => {
         const title = truckTitle(truck);
-        const fits = savedSearches.filter((search) => matchesSavedSearch(search, truck));
-        const alsoFits = fits.filter((search) => searchKey(search) !== currentKey);
+        const target = getCallTarget(truck, truck.callStatus, truck.lastCall, savedSearches);
+        const alsoFits = savedSearches.filter(
+          (search) => searchKey(search) !== currentKey && matchesSavedSearch(search, truck),
+        );
         return (
           <li
             key={truck.id}
@@ -47,7 +50,10 @@ export function TruckList({
                   {!truck.isActive && <Badge variant="secondary">Inactive</Badge>}
                 </div>
                 <div className="hidden space-y-1 md:block">
-                  <PhoneLink phone={truck.driverPhoneNumber ?? truck.ownerPhoneNumber} />
+                  <TruckPhone
+                    phone={truck.driverPhoneNumber ?? truck.ownerPhoneNumber}
+                    target={target}
+                  />
                   {truck.driverAddressDistrict && (
                     <p className="text-muted-foreground">Home: {truck.driverAddressDistrict}</p>
                   )}
@@ -69,9 +75,7 @@ export function TruckList({
             <div className="flex items-center gap-1 max-md:col-span-2 max-md:*:first:flex-1">
               <TruckActions
                 truck={truck}
-                callStatus={truck.callStatus}
-                lastCall={truck.lastCall}
-                fits={fits.map(searchLabel)}
+                target={target}
                 chalanId={chalanId}
               />
               {/* On phones these are on the truck's own page. */}
