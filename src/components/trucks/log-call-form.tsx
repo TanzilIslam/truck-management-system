@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { PhoneLink } from "@/components/phone-link";
 import { ArrivalPicker } from "@/components/trucks/arrival-picker";
+import { NotePicker } from "@/components/trucks/note-picker";
 import { Button } from "@/components/ui/button";
 import {
   DialogContent,
@@ -141,13 +142,8 @@ export function LogCallForm({
             </Field>
           )}
           <Field>
-            <FieldLabel htmlFor="note">Note</FieldLabel>
-            <Input
-              id="note"
-              name="note"
-              maxLength={500}
-              placeholder="Free tomorrow, no answer…"
-            />
+            <FieldTitle>Note</FieldTitle>
+            <NotePicker />
           </Field>
           <Field>
             <FieldLabel htmlFor="calledAt">Called at</FieldLabel>
