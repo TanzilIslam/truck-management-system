@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { ChalanDriverPhone } from "@/components/chalans/chalan-driver-phone";
 import { FormFooter } from "@/components/form-footer";
-import { PhoneLink } from "@/components/phone-link";
 import { TextField } from "@/components/text-field";
 import { formatSpecs, truckTitle } from "@/components/trucks/truck-summary";
 import { Button } from "@/components/ui/button";
@@ -125,7 +125,7 @@ export function ChalanForm({
               <p className="text-muted-foreground">
                 {[truck.truckNumber, formatSpecs(truck)].filter(Boolean).join(" · ")}
               </p>
-              <PhoneLink phone={truck.driverPhoneNumber ?? truck.ownerPhoneNumber} />
+              <ChalanDriverPhone truck={truck} />
               {truckChanged && <p>New truck selected. Save the chalan to keep it.</p>}
               {date && bookedDates.includes(date) && (
                 <p role="alert" className="rounded-lg bg-amber-100 px-3 py-2 text-amber-800">

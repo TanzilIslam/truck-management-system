@@ -1,9 +1,9 @@
 import { PencilIcon } from "lucide-react";
 import Link from "next/link";
 
+import { ChalanDriverPhone } from "@/components/chalans/chalan-driver-phone";
 import { DeleteChalanButton } from "@/components/chalans/delete-chalan-button";
 import { StatusSelect } from "@/components/chalans/status-select";
-import { PhoneLink } from "@/components/phone-link";
 import { RowLink } from "@/components/row-link";
 import { truckTitle } from "@/components/trucks/truck-summary";
 import { Button } from "@/components/ui/button";
@@ -48,7 +48,7 @@ export function ChalanList({
                     {truckTitle(truck)}
                   </Link>
                   <div>
-                    <PhoneLink phone={truck.driverPhoneNumber ?? truck.ownerPhoneNumber} />
+                    <ChalanDriverPhone truck={truck} />
                   </div>
                 </>
               ) : (

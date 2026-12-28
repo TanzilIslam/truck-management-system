@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { ChalanDriverPhone } from "@/components/chalans/chalan-driver-phone";
 import { DeleteChalanButton } from "@/components/chalans/delete-chalan-button";
 import { StatusSelect } from "@/components/chalans/status-select";
 import { DetailsCard } from "@/components/details";
@@ -94,7 +95,7 @@ export default async function ChalanPage({ params }: PageProps<"/chalans/[id]">)
             ],
             [
               "Phone",
-              truckPhone && <PhoneLink phone={truckPhone} />,
+              truck && truckPhone && <ChalanDriverPhone truck={truck} />,
             ],
             ["Truck number", truck?.truckNumber],
             ["Size", truck && formatSpecs(truck)],
