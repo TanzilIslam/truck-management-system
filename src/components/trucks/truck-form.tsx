@@ -15,7 +15,7 @@ import { CompanySelect } from "@/components/trucks/company-select";
 import { RatingPicker } from "@/components/trucks/rating-picker";
 import { RotationPicker } from "@/components/trucks/rotation-picker";
 import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
@@ -138,15 +138,11 @@ export function TruckForm({ truck }: { truck?: Truck }) {
   return (
     <form onSubmit={onSubmit} className="space-y-6 max-md:space-y-3">
       <Card>
-        <CardContent>
+        <CardContent className="space-y-5 max-md:space-y-2">
           <PersonFields prefix="driver" value={driver} onChange={setDriver} errors={errors} />
-        </CardContent>
-      </Card>
 
-      <Card>
-        <CardHeader className="items-center">
-          <CardTitle>Owner</CardTitle>
-          <CardAction className="row-span-1 flex items-center gap-2 self-center">
+          <div className="flex items-center gap-2 border-t pt-4 text-sm font-medium max-md:pt-2">
+            <span className="flex-1">Owner</span>
             <Checkbox
               id="ownerIsDriver"
               checked={ownerIsDriver}
@@ -155,21 +151,19 @@ export function TruckForm({ truck }: { truck?: Truck }) {
             <FieldLabel htmlFor="ownerIsDriver" className="pointer-coarse:py-2">
               Same as driver
             </FieldLabel>
-          </CardAction>
-        </CardHeader>
-        {ownerIsDriver ? (
-          <>
-            <input type="hidden" name="ownerName" value={driver.name} />
-            <input type="hidden" name="ownerPhoneNumber" value={driver.phone} />
-            <input type="hidden" name="ownerAddressDivision" value={driver.division} />
-            <input type="hidden" name="ownerAddressDistrict" value={driver.district} />
-            <input type="hidden" name="ownerAddress" value={driver.address} />
-          </>
-        ) : (
-          <CardContent>
+          </div>
+          {ownerIsDriver ? (
+            <>
+              <input type="hidden" name="ownerName" value={driver.name} />
+              <input type="hidden" name="ownerPhoneNumber" value={driver.phone} />
+              <input type="hidden" name="ownerAddressDivision" value={driver.division} />
+              <input type="hidden" name="ownerAddressDistrict" value={driver.district} />
+              <input type="hidden" name="ownerAddress" value={driver.address} />
+            </>
+          ) : (
             <PersonFields prefix="owner" value={owner} onChange={setOwner} errors={errors} />
-          </CardContent>
-        )}
+          )}
+        </CardContent>
       </Card>
 
       <Card>
@@ -178,6 +172,15 @@ export function TruckForm({ truck }: { truck?: Truck }) {
             <div className="grid grid-cols-2 gap-x-4 max-md:gap-x-3">
               <TextField name="truckNumber" label="Truck number" errors={errors} defaultValue={truck?.truckNumber ?? ""} />
               <TextField name="specialIdentity" label="Special identity" errors={errors} defaultValue={truck?.specialIdentity ?? ""} />
+            </div>
+            <div className="grid grid-cols-2 gap-x-4 max-md:gap-x-3">
+              <QuickPick
+                name="truckType"
+                label="Type"
+                options={TRUCK_TYPES}
+                defaultValue={truck?.truckType ?? ""}
+              />
+              <RatingPicker defaultValue={truck?.rating ?? null} />
             </div>
             <QuickPick
               name="truckSize"
@@ -198,16 +201,6 @@ export function TruckForm({ truck }: { truck?: Truck }) {
               error={errors.truckLoadCapacity?.[0]}
             />
             <RotationPicker defaultValue={truck?.truckRotation} />
-            <div className="grid grid-cols-2 gap-x-4 max-md:gap-x-3">
-              <QuickPick
-                name="truckType"
-                label="Type"
-                options={TRUCK_TYPES}
-                defaultValue={truck?.truckType ?? ""}
-              />
-              <RatingPicker defaultValue={truck?.rating ?? null} />
-            </div>
-
             <div className="grid grid-cols-2 gap-x-4 gap-y-5 max-md:gap-3">
               <CompanySelect defaultValue={truck?.truckCompany ?? ""} />
               <TextField name="truckModel" label="Model" errors={errors} defaultValue={truck?.truckModel ?? ""} />
