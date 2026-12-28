@@ -39,7 +39,7 @@ export function TruckList({
         return (
           <li
             key={truck.id}
-            className="relative grid grid-cols-[1fr_auto] gap-3 p-4 max-md:grid-rows-[auto_1fr] max-md:gap-y-1 max-md:p-3 md:grid-cols-[1.2fr_1fr_1.2fr_auto] md:items-center"
+            className="relative grid grid-cols-[1fr_auto] gap-3 p-4 max-md:gap-y-1 max-md:p-3 md:grid-cols-[1.2fr_1fr_1.2fr_auto] md:items-center"
           >
             {/* One column on phones, two on larger screens. */}
             <div className="space-y-1 text-sm md:contents">
@@ -70,7 +70,7 @@ export function TruckList({
               </div>
             </div>
 
-            <div className="max-w-36 max-md:row-span-2 max-md:text-right md:max-w-none">
+            <div className="max-w-36 max-md:text-right md:max-w-none">
               <LastCall
                 truckId={truck.id}
                 title={title}
@@ -79,14 +79,14 @@ export function TruckList({
               />
             </div>
 
-            <div className="flex items-center gap-1 max-md:self-end">
+            <div className="flex items-center gap-1 max-md:col-span-2">
               <TruckActions
                 truck={truck}
                 target={target}
                 chalanId={chalanId}
                 iconOnly
               />
-              <span className="md:hidden">
+              <span className="ml-auto md:hidden">
                 <Rating value={truck.rating} />
               </span>
               {/* On phones these are on the truck's own page. */}
