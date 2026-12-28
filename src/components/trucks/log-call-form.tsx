@@ -130,16 +130,16 @@ export function LogCallForm({
               </NativeSelect>
             </Field>
           </div>
+          <Field>
+            <FieldLabel htmlFor="area">City or area</FieldLabel>
+            <Input id="area" name="area" maxLength={200} />
+          </Field>
           {!isHome && (
             <Field>
               <FieldTitle>Coming to Bhola</FieldTitle>
               <ArrivalPicker value={arrivesOn} onChange={setArrivesOn} />
             </Field>
           )}
-          <Field>
-            <FieldLabel htmlFor="area">City or area</FieldLabel>
-            <Input id="area" name="area" maxLength={200} />
-          </Field>
           <Field>
             <FieldLabel htmlFor="note">Note</FieldLabel>
             <Input
