@@ -40,14 +40,6 @@ type Person = {
 
 const NOBODY: Person = { name: "", phone: "", division: "", district: "", address: "" };
 
-/** Shown only after a tap, because they are rarely known. */
-const MORE_DETAILS = [
-  "truckCompany",
-  "truckModel",
-  "truckColor",
-  "truckCabinetColor",
-] as const;
-
 function PersonFields({
   prefix,
   value,
@@ -121,7 +113,6 @@ export function TruckForm({ truck }: { truck?: Truck }) {
     !truck || JSON.stringify(savedOwner) === JSON.stringify(driver),
   );
   const [owner, setOwner] = useState<Person>(ownerIsDriver ? NOBODY : savedOwner);
-  const showMore = MORE_DETAILS.some((name) => truck?.[name] || errors[name]);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -217,14 +208,12 @@ export function TruckForm({ truck }: { truck?: Truck }) {
               <RatingPicker defaultValue={truck?.rating ?? null} />
             </div>
 
-            <Disclosure label="More details" open={showMore}>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-5 max-md:gap-3">
-                <CompanySelect defaultValue={truck?.truckCompany ?? ""} />
-                <TextField name="truckModel" label="Model" errors={errors} defaultValue={truck?.truckModel ?? ""} />
-                <ColorField name="truckColor" label="Body color" defaultValue={truck?.truckColor ?? ""} />
-                <ColorField name="truckCabinetColor" label="Cabinet color" defaultValue={truck?.truckCabinetColor ?? ""} />
-              </div>
-            </Disclosure>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-5 max-md:gap-3">
+              <CompanySelect defaultValue={truck?.truckCompany ?? ""} />
+              <TextField name="truckModel" label="Model" errors={errors} defaultValue={truck?.truckModel ?? ""} />
+              <ColorField name="truckColor" label="Body color" defaultValue={truck?.truckColor ?? ""} />
+              <ColorField name="truckCabinetColor" label="Cabinet color" defaultValue={truck?.truckCabinetColor ?? ""} />
+            </div>
 
             {truck ? (
               <Field orientation="horizontal">

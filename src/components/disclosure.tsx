@@ -5,17 +5,15 @@ import type { ReactNode } from "react";
 export function Disclosure({
   label,
   preview,
-  open,
   children,
 }: {
   label: string;
   /** What is inside, shown while it is closed. */
   preview?: string;
-  open?: boolean;
   children: ReactNode;
 }) {
   return (
-    <details open={open} className="group">
+    <details className="group">
       <summary className="flex cursor-pointer list-none items-center gap-3 rounded-md text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:min-h-9 [&::-webkit-details-marker]:hidden">
         {label}
         <span className="min-w-0 flex-1 truncate text-right font-normal text-muted-foreground group-open:invisible">
