@@ -4,6 +4,7 @@ import { useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { PhoneLink } from "@/components/phone-link";
+import { ArrivalPicker } from "@/components/trucks/arrival-picker";
 import { Button } from "@/components/ui/button";
 import {
   DialogContent,
@@ -11,7 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldGroup, FieldLabel, FieldTitle } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import {
   NativeSelect,
@@ -19,13 +20,11 @@ import {
   NativeSelectOption,
 } from "@/components/ui/native-select";
 import { HOME, LOCATION_LABELS } from "@/lib/call-status";
-import { dayFromNow, toDateTimeInput } from "@/lib/dates";
+import { toDateTimeInput } from "@/lib/dates";
 import { DIVISIONS, districtsOf } from "@/lib/geo";
 import { logCall } from "@/server/truck-actions";
 
 const NO_PLACE = { division: "", district: "" };
-
-const QUICK_ARRIVALS = ["Today", "Tomorrow", "2 days", "3 days"];
 
 /** The content of a dialog. */
 export function LogCallForm({
@@ -133,33 +132,8 @@ export function LogCallForm({
           </div>
           {!isHome && (
             <Field>
-              <FieldLabel htmlFor="arrivesOn">Coming to Bhola</FieldLabel>
-              <div role="group" aria-label="Quick arrival" className="grid grid-cols-4 gap-2">
-                {QUICK_ARRIVALS.map((label, days) => {
-                  const day = dayFromNow(days);
-                  const selected = arrivesOn === day;
-                  return (
-                    <Button
-                      key={label}
-                      type="button"
-                      size="sm"
-                      className="px-1 text-xs"
-                      variant={selected ? "default" : "outline"}
-                      aria-pressed={selected}
-                      onClick={() => setArrivesOn(selected ? "" : day)}
-                    >
-                      {label}
-                    </Button>
-                  );
-                })}
-              </div>
-              <Input
-                id="arrivesOn"
-                name="arrivesOn"
-                type="date"
-                value={arrivesOn}
-                onChange={(e) => setArrivesOn(e.target.value)}
-              />
+              <FieldTitle>Coming to Bhola</FieldTitle>
+              <ArrivalPicker value={arrivesOn} onChange={setArrivesOn} />
             </Field>
           )}
           <Field>
