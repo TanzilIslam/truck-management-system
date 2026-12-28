@@ -2,6 +2,7 @@
 
 import { useState, type ComponentProps } from "react";
 
+import { SwipeRow } from "@/components/swipe-row";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldTitle } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -15,6 +16,7 @@ export function QuickPick({
   options,
   defaultValue = "",
   other,
+  swipe,
   error,
 }: {
   name: string;
@@ -23,31 +25,39 @@ export function QuickPick({
   defaultValue?: string;
   /** For the field that "Other" opens. Leave it out when there is no other answer. */
   other?: ComponentProps<typeof Input>;
+  /** For more options than fit on a phone. */
+  swipe?: boolean;
   error?: string;
 }) {
   const isOther = defaultValue !== "" && !options.includes(defaultValue);
   const [selected, setSelected] = useState(isOther ? OTHER : defaultValue);
   const showInput = other && selected === OTHER;
 
+  const buttons = [...options, ...(other ? [OTHER] : [])].map((option) => (
+    <Button
+      key={option}
+      type="button"
+      size="sm"
+      className={swipe ? "min-w-9 px-2" : "flex-auto px-1"}
+      variant={selected === option ? "default" : "outline"}
+      aria-pressed={selected === option}
+      onClick={() => setSelected(selected === option ? "" : option)}
+    >
+      {option}
+    </Button>
+  ));
+
   return (
     <Field data-invalid={!!error}>
       <FieldTitle>{label}</FieldTitle>
-      <div role="group" aria-label={label} className="space-y-2">
-        <div className="flex gap-2">
-          {[...options, ...(other ? [OTHER] : [])].map((option) => (
-            <Button
-              key={option}
-              type="button"
-              size="sm"
-              className="flex-auto px-1"
-              variant={selected === option ? "default" : "outline"}
-              aria-pressed={selected === option}
-              onClick={() => setSelected(selected === option ? "" : option)}
-            >
-              {option}
-            </Button>
-          ))}
-        </div>
+      <div className="space-y-2">
+        {swipe ? (
+          <SwipeRow label={label}>{buttons}</SwipeRow>
+        ) : (
+          <div role="group" aria-label={label} className="flex gap-2">
+            {buttons}
+          </div>
+        )}
         {showInput ? (
           <Input
             name={name}

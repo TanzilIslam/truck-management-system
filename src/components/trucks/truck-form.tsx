@@ -24,7 +24,10 @@ import { saveTruck } from "@/server/truck-actions";
 
 type Truck = typeof trucks.$inferSelect;
 
-const COMMON_SIZES = ["14", "17", "20", "23"];
+const range = (from: number, to: number) =>
+  Array.from({ length: to - from + 1 }, (_, i) => String(from + i));
+const SIZES = range(9, 24);
+const TONS = range(7, 24);
 const COMPANIES = [
   "Tata Motors", "Ashok Leyland", "Isuzu Motors", "Hino Motors", "Eicher Motors",
   "Mahindra & Mahindra", "Volvo Trucks", "Foton Motor", "Dongfeng Motor", "FAW Group",
@@ -196,22 +199,31 @@ export function TruckForm({ truck }: { truck?: Truck }) {
             <QuickPick
               name="truckSize"
               label="Size (feet)"
-              options={COMMON_SIZES}
+              swipe
+              options={SIZES}
               defaultValue={String(truck?.truckSize ?? "")}
               other={{ type: "number", step: "any", min: "0" }}
               error={errors.truckSize?.[0]}
             />
-            <div className="grid grid-cols-2 gap-x-4 gap-y-5 max-md:gap-3">
+            <QuickPick
+              name="truckLoadCapacity"
+              label="Load capacity (ton)"
+              swipe
+              options={TONS}
+              defaultValue={String(truck?.truckLoadCapacity ?? "")}
+              other={{ type: "number", step: "any", min: "0" }}
+              error={errors.truckLoadCapacity?.[0]}
+            />
+            <RotationPicker defaultValue={truck?.truckRotation} />
+            <div className="grid grid-cols-2 gap-x-4 max-md:gap-x-3">
               <QuickPick
                 name="truckType"
                 label="Type"
                 options={TRUCK_TYPES}
                 defaultValue={truck?.truckType ?? ""}
               />
-              <TextField name="truckLoadCapacity" label="Load capacity (ton)" type="number" step="any" min="0" errors={errors} defaultValue={truck?.truckLoadCapacity ?? ""} />
+              <RatingPicker defaultValue={truck?.rating ?? null} />
             </div>
-            <RotationPicker defaultValue={truck?.truckRotation} />
-            <RatingPicker defaultValue={truck?.rating ?? null} />
 
             <Disclosure label="More details" open={showMore}>
               <div className="grid grid-cols-2 gap-x-4 gap-y-5 max-md:gap-3">

@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-
+import { SwipeRow } from "@/components/swipe-row";
 import { Button } from "@/components/ui/button";
 import { FieldTitle } from "@/components/ui/field";
 import { HOME } from "@/lib/call-status";
@@ -9,7 +8,6 @@ import { DIVISIONS, districtsOf } from "@/lib/geo";
 
 type Place = { division: string; district: string };
 
-/** One row of buttons, to swipe left and right on phones. */
 function ChoiceRow({
   label,
   options,
@@ -21,30 +19,13 @@ function ChoiceRow({
   value: string;
   onChange: (value: string) => void;
 }) {
-  const row = useRef<HTMLDivElement>(null);
-
-  // A saved choice can be outside the screen.
-  useEffect(() => {
-    const selected = row.current?.querySelector<HTMLElement>("[aria-pressed=true]");
-    if (row.current && selected) {
-      row.current.scrollLeft =
-        selected.offsetLeft - (row.current.clientWidth - selected.offsetWidth) / 2;
-    }
-  }, []);
-
   return (
-    <div
-      ref={row}
-      role="group"
-      aria-label={label}
-      className="relative -my-1 flex gap-1.5 overflow-x-auto py-1 [scrollbar-width:none] max-md:-mx-3 max-md:px-3 md:flex-wrap"
-    >
+    <SwipeRow label={label}>
       {options.map((option) => (
         <Button
           key={option}
           type="button"
           size="sm"
-          // Tight, so that the next one is partly in view and shows there are more.
           className="px-2"
           variant={value === option ? "default" : "outline"}
           aria-pressed={value === option}
@@ -53,7 +34,7 @@ function ChoiceRow({
           {option}
         </Button>
       ))}
-    </div>
+    </SwipeRow>
   );
 }
 
