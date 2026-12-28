@@ -47,7 +47,7 @@ export function QuickPick({
   return (
     <Field data-invalid={!!error}>
       <FieldTitle>{label}</FieldTitle>
-      <div className="space-y-2">
+      <div className="flex flex-col gap-2">
         {swipe ? (
           <SwipeRow label={label}>{buttons}</SwipeRow>
         ) : (

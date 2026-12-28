@@ -5,11 +5,13 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { ColorField } from "@/components/color-field";
 import { Disclosure } from "@/components/disclosure";
 import { FormFooter } from "@/components/form-footer";
 import { PlacePicker } from "@/components/place-picker";
 import { QuickPick } from "@/components/quick-pick";
 import { TextField } from "@/components/text-field";
+import { CompanySelect } from "@/components/trucks/company-select";
 import { RatingPicker } from "@/components/trucks/rating-picker";
 import { RotationPicker } from "@/components/trucks/rotation-picker";
 import { Button } from "@/components/ui/button";
@@ -28,12 +30,6 @@ const range = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => String(from + i));
 const SIZES = range(9, 24);
 const TONS = range(7, 24);
-const COMPANIES = [
-  "Tata Motors", "Ashok Leyland", "Isuzu Motors", "Hino Motors", "Eicher Motors",
-  "Mahindra & Mahindra", "Volvo Trucks", "Foton Motor", "Dongfeng Motor", "FAW Group",
-  "Mitsubishi Fuso", "MAN Truck & Bus", "Scania", "Hyundai Motor", "JAC", "JMC",
-];
-
 type Person = {
   name: string;
   phone: string;
@@ -50,7 +46,6 @@ const MORE_DETAILS = [
   "truckModel",
   "truckColor",
   "truckCabinetColor",
-  "specialIdentity",
 ] as const;
 
 function PersonFields({
@@ -189,7 +184,10 @@ export function TruckForm({ truck }: { truck?: Truck }) {
       <Card>
         <CardContent>
           <FieldGroup>
-            <TextField name="truckNumber" label="Truck number" errors={errors} defaultValue={truck?.truckNumber ?? ""} />
+            <div className="grid grid-cols-2 gap-x-4 max-md:gap-x-3">
+              <TextField name="truckNumber" label="Truck number" errors={errors} defaultValue={truck?.truckNumber ?? ""} />
+              <TextField name="specialIdentity" label="Special identity" errors={errors} defaultValue={truck?.specialIdentity ?? ""} />
+            </div>
             <QuickPick
               name="truckSize"
               label="Size (feet)"
@@ -221,16 +219,12 @@ export function TruckForm({ truck }: { truck?: Truck }) {
 
             <Disclosure label="More details" open={showMore}>
               <div className="grid grid-cols-2 gap-x-4 gap-y-5 max-md:gap-3">
-                <TextField name="truckCompany" label="Company" list="truck-companies" errors={errors} defaultValue={truck?.truckCompany ?? ""} />
+                <CompanySelect defaultValue={truck?.truckCompany ?? ""} />
                 <TextField name="truckModel" label="Model" errors={errors} defaultValue={truck?.truckModel ?? ""} />
-                <TextField name="truckColor" label="Body color" errors={errors} defaultValue={truck?.truckColor ?? ""} />
-                <TextField name="truckCabinetColor" label="Cabinet color" errors={errors} defaultValue={truck?.truckCabinetColor ?? ""} />
-                <TextField className="col-span-2" name="specialIdentity" label="Special identity" errors={errors} defaultValue={truck?.specialIdentity ?? ""} />
+                <ColorField name="truckColor" label="Body color" defaultValue={truck?.truckColor ?? ""} />
+                <ColorField name="truckCabinetColor" label="Cabinet color" defaultValue={truck?.truckCabinetColor ?? ""} />
               </div>
             </Disclosure>
-            <datalist id="truck-companies">
-              {COMPANIES.map((company) => <option key={company} value={company} />)}
-            </datalist>
 
             {truck ? (
               <Field orientation="horizontal">
