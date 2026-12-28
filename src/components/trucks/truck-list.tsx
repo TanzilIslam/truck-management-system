@@ -30,6 +30,7 @@ const REPEATED: Partial<Record<LocationFilter, CallStatus>> = {
 export function TruckList({
   trucks,
   chalanId,
+  clientId,
   savedSearches,
   current,
   tab,
@@ -37,6 +38,8 @@ export function TruckList({
   trucks: TruckListItem[];
   /** Set while choosing a truck for this chalan. */
   chalanId?: number;
+  /** Set while choosing a truck for a new chalan of this client. */
+  clientId?: number;
   savedSearches: SavedSearch[];
   /** The search shown now. */
   current: Partial<TruckSearch>;
@@ -114,6 +117,7 @@ export function TruckList({
                 truck={truck}
                 target={target}
                 chalanId={chalanId}
+                clientId={clientId}
                 iconOnly
               />
               <span className="ml-auto flex min-w-0 items-center gap-3 text-sm md:hidden">

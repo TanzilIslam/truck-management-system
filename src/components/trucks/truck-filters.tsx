@@ -76,7 +76,7 @@ export function TruckFilterBar({
     // Opening the trucks page again brings these filters back.
     writeCookie(
       "lastSearch",
-      toParams({ ...next, q: undefined, chalan: undefined }).toString(),
+      toParams({ ...next, q: undefined, chalan: undefined, client: undefined }).toString(),
     );
     startTransition(() => {
       setValues(next);
@@ -154,7 +154,7 @@ export function TruckFilterBar({
   const typeOptions = TRUCK_TYPES.map((t): [string, string] => [t, t]);
 
   const activeCount = [...toParams(values).keys()].filter(
-    (key) => !["q", "chalan", "location"].includes(key),
+    (key) => !["q", "chalan", "client", "location"].includes(key),
   ).length;
 
   return (
@@ -164,7 +164,7 @@ export function TruckFilterBar({
         activeCount={activeCount}
         onClear={() => {
           setSearch("");
-          apply({ ...DEFAULTS, chalan: values.chalan });
+          apply({ ...DEFAULTS, chalan: values.chalan, client: values.client });
         }}
         search={
           <Input

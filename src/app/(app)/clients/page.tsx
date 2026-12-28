@@ -14,9 +14,19 @@ export default async function ClientsPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Clients" count={clients.length}>
-        <ClientDialog mokams={mokams} trigger={<Button size="lg">Add client</Button>} />
-      </PageHeader>
+      {/* On phones the add button is beside the search. */}
+      <div className="max-md:sr-only">
+        <PageHeader title="Clients" count={clients.length}>
+          <ClientDialog
+            mokams={mokams}
+            trigger={
+              <Button size="lg" className="max-md:hidden">
+                Add client
+              </Button>
+            }
+          />
+        </PageHeader>
+      </div>
       <ClientList clients={clients} mokams={mokams} />
     </div>
   );

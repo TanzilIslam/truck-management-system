@@ -89,6 +89,8 @@ export const truckFiltersSchema = z.object({
   location: param(z.enum(LOCATION_FILTERS)),
   /** Set while choosing a truck for this chalan. */
   chalan: param(z.coerce.number().int().positive()),
+  /** Set while choosing a truck for a new chalan of this client. */
+  client: param(z.coerce.number().int().positive()),
   page: z.coerce.number().int().min(1).max(100_000).catch(1),
 });
 

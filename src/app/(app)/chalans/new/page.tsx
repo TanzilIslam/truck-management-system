@@ -9,7 +9,7 @@ import { getTruck } from "@/server/trucks";
 export const metadata: Metadata = { title: "Add chalan" };
 
 export default async function NewChalanPage({ searchParams }: PageProps<"/chalans/new">) {
-  const { truck: truckId } = await searchParams;
+  const { truck: truckId, client: clientId } = await searchParams;
   const [truck, options] = await Promise.all([
     typeof truckId === "string" ? getTruck(truckId) : null,
     getChalanFormOptions(),
@@ -23,6 +23,8 @@ export default async function NewChalanPage({ searchParams }: PageProps<"/chalan
       <ChalanForm
         key={truck?.id}
         truck={truck}
+        // Only a client that exists.
+        clientId={options.clients.find((c) => String(c.value) === clientId)?.value}
         bookedDates={bookedDates}
         defaultDate={today()}
         {...options}

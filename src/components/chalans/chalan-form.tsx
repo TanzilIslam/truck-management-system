@@ -28,6 +28,7 @@ type Option = { value: string | number; label: string };
 export function ChalanForm({
   chalan,
   truck,
+  clientId,
   bookedDates,
   defaultDate,
   clients,
@@ -35,6 +36,8 @@ export function ChalanForm({
 }: {
   chalan?: typeof chalans.$inferSelect;
   truck: ChalanRow["truck"];
+  /** The client of a new chalan, when it was added from the client's page. */
+  clientId?: Option["value"];
   /** Days the truck is already on another chalan. */
   bookedDates: string[];
   defaultDate: string;
@@ -47,7 +50,10 @@ export function ChalanForm({
   const [date, setDate] = useState(defaultDate);
 
   const truckChanged = chalan && truck && chalan.truckId !== truck.id;
-  const pickTruckUrl = chalan ? `/trucks?sort=call&chalan=${chalan.id}` : "/trucks?sort=call";
+  const pickTruckUrl = chalan
+    ? `/trucks?sort=call&chalan=${chalan.id}`
+    : `/trucks?sort=call${clientId ? `&client=${clientId}` : ""}`;
+  const listUrl = clientId ? `/clients/${clientId}` : "/chalans";
 
   function save(form: HTMLFormElement, isDraft: boolean) {
     const formData = new FormData(form);
@@ -114,7 +120,7 @@ export function ChalanForm({
         <CardContent>
           <FieldGroup>
             <div className={ROW}>
-              <SearchSelect name="clientId" label="Client" options={clients} defaultValue={chalan?.clientId} error={errors.clientId?.[0]} />
+              <SearchSelect name="clientId" label="Client" options={clients} defaultValue={chalan?.clientId ?? clientId} error={errors.clientId?.[0]} />
               <TextField name="date" label="Delivery date" type="date" errors={errors} value={date} onChange={(e) => setDate(e.target.value)} />
             </div>
             <QuickPick
@@ -153,7 +159,7 @@ export function ChalanForm({
 
       <FormFooter
         saveLabel="Save chalan"
-        cancelHref={chalan ? `/chalans/${chalan.id}` : "/chalans"}
+        cancelHref={chalan ? `/chalans/${chalan.id}` : listUrl}
         pending={pending}
       >
         {/* Not a submit button, so that pressing Enter saves the chalan. */}

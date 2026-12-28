@@ -11,6 +11,7 @@ export function TruckActions({
   truck,
   target,
   chalanId,
+  clientId,
   iconOnly,
 }: {
   truck: {
@@ -21,6 +22,8 @@ export function TruckActions({
   target: CallTarget;
   /** Set while choosing a truck for this chalan. */
   chalanId?: number;
+  /** Set while choosing a truck for a new chalan of this client. */
+  clientId?: number;
   /** For lists, where the same buttons repeat for every truck. */
   iconOnly?: boolean;
 }) {
@@ -49,7 +52,7 @@ export function TruckActions({
           href={
             chalanId
               ? `/chalans/${chalanId}/edit?truck=${truck.id}`
-              : `/chalans/new?truck=${truck.id}`
+              : `/chalans/new?truck=${truck.id}${clientId ? `&client=${clientId}` : ""}`
           }
         >
           <BanknoteIcon />

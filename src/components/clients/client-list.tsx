@@ -1,6 +1,6 @@
 "use client";
 
-import { PencilIcon } from "lucide-react";
+import { PencilIcon, PlusIcon } from "lucide-react";
 import { useState } from "react";
 
 import { ClientDialog } from "@/components/clients/client-dialog";
@@ -33,13 +33,24 @@ export function ClientList({
 
   return (
     <div className="space-y-4">
-      <Input
-        type="search"
-        aria-label="Search clients"
-        placeholder="Search name, phone or address"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
+      <div className="flex gap-2 max-md:sticky max-md:top-0 max-md:z-20 max-md:-mx-4 max-md:-mt-2 max-md:mb-2 max-md:bg-background max-md:px-4 max-md:py-2">
+        <Input
+          type="search"
+          aria-label="Search clients"
+          placeholder="Name, phone or address"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <ClientDialog
+          mokams={mokams}
+          trigger={
+            <Button size="icon" className="shrink-0 md:hidden">
+              <PlusIcon />
+              <span className="sr-only">Add client</span>
+            </Button>
+          }
+        />
+      </div>
       {visible.length === 0 && <EmptyList title="No clients found" />}
       {visible.length > 0 && (
         <ul className="divide-y rounded-xl border bg-card">
@@ -47,21 +58,32 @@ export function ClientList({
             const clientMokams = client.mokamIds
               .map((id) => mokamNames.get(id))
               .filter(Boolean);
+            const summary = [
+              client.clientAddress,
+              client.rotation.join(", "),
+              client.chalanCount > 0 && plural(client.chalanCount, "chalan"),
+            ]
+              .filter(Boolean)
+              .join(" · ");
             return (
               <li
                 key={client.id}
-                className="relative grid grid-cols-[1fr_auto] gap-x-3 gap-y-2 p-4 max-md:gap-y-1 max-md:p-3 text-sm md:grid-cols-[1.2fr_1fr_auto] md:items-center"
+                className="relative grid grid-cols-[1fr_auto] items-center gap-x-3 p-4 text-sm max-md:min-h-14 max-md:px-3 max-md:py-2 md:grid-cols-[1.2fr_1fr_auto]"
               >
-                <div className="space-y-1">
+                <div className="min-w-0 space-y-1 max-md:space-y-0.5">
                   <RowLink href={`/clients/${client.id}`}>{client.clientName}</RowLink>
-                  <div className="hidden md:block">
-                    <PhoneLink phone={client.clientPhoneNumber} />
-                  </div>
-                  {client.clientAddress && (
-                    <p className="text-muted-foreground">{client.clientAddress}</p>
+                  {/* Two lines on phones. Larger screens have room for everything. */}
+                  {summary && (
+                    <p className="line-clamp-2 text-muted-foreground md:hidden">{summary}</p>
                   )}
+                  <div className="space-y-1 max-md:hidden">
+                    <PhoneLink phone={client.clientPhoneNumber} />
+                    {client.clientAddress && (
+                      <p className="text-muted-foreground">{client.clientAddress}</p>
+                    )}
+                  </div>
                 </div>
-                <div className="order-last col-span-2 space-y-1 md:order-none md:col-span-1">
+                <div className="space-y-1 max-md:hidden">
                   <p>{plural(client.chalanCount, "chalan")}</p>
                   {client.rotation.length > 0 && (
                     <p className="text-muted-foreground">Rotation: {client.rotation.join(", ")}</p>
@@ -70,8 +92,8 @@ export function ClientList({
                     <p className="text-muted-foreground">Mokams: {clientMokams.join(", ")}</p>
                   )}
                 </div>
-                <div className="relative z-10 flex items-center gap-1">
-                  <CallButton phone={client.clientPhoneNumber} variant="outline" />
+                <div className="relative z-10 flex items-center gap-1 max-md:-mr-2 [&>a_svg]:size-5">
+                  <CallButton phone={client.clientPhoneNumber} variant="ghost" iconOnly />
                   {/* On phones these are on the client's own page. */}
                   <div className="hidden md:flex">
                     <ClientDialog

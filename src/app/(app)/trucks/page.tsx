@@ -9,6 +9,7 @@ import { TruckFilterBar } from "@/components/trucks/truck-filters";
 import { TruckList } from "@/components/trucks/truck-list";
 import { Button } from "@/components/ui/button";
 import { truckFiltersSchema } from "@/lib/truck-schema";
+import { getClient } from "@/server/clients";
 import { getSearchMemory } from "@/server/truck-search";
 import { getTruckFilterOptions, getTrucks } from "@/server/trucks";
 
@@ -21,10 +22,14 @@ export default async function TrucksPage({ searchParams }: PageProps<"/trucks">)
   if (Object.keys(query).length === 0 && lastUrl !== "/trucks") redirect(lastUrl);
 
   const { page: requestedPage, ...filters } = truckFiltersSchema.parse(query);
-  const [{ trucks, total, counts, location, page, pageCount }, options] = await Promise.all([
+  const [{ trucks, total, counts, location, page, pageCount }, options, client] = await Promise.all([
     getTrucks({ ...filters, page: requestedPage }),
     getTruckFilterOptions(),
+    filters.client ? getClient(String(filters.client)) : null,
   ]);
+  const choosingFor = filters.chalan
+    ? { name: `chalan #${filters.chalan}`, cancelUrl: `/chalans/${filters.chalan}/edit` }
+    : client && { name: client.clientName, cancelUrl: `/clients/${client.id}` };
 
   return (
     <div className="space-y-4">
@@ -37,11 +42,11 @@ export default async function TrucksPage({ searchParams }: PageProps<"/trucks">)
         </PageHeader>
       </div>
 
-      {filters.chalan && (
+      {choosingFor && (
         <div className="flex items-center justify-between gap-3 rounded-lg bg-muted px-3 py-2 text-sm">
-          <p>Choosing a truck for chalan #{filters.chalan}</p>
+          <p className="min-w-0 break-words">Choosing a truck for {choosingFor.name}</p>
           <Button variant="outline" size="sm" asChild>
-            <Link href={`/chalans/${filters.chalan}/edit`}>Cancel</Link>
+            <Link href={choosingFor.cancelUrl}>Cancel</Link>
           </Button>
         </div>
       )}
@@ -52,6 +57,7 @@ export default async function TrucksPage({ searchParams }: PageProps<"/trucks">)
         <TruckList
           trucks={trucks}
           chalanId={filters.chalan}
+          clientId={client?.id}
           savedSearches={savedSearches}
           current={filters}
           tab={filters.q ? undefined : location}
