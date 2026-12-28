@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { PhoneLink } from "@/components/phone-link";
 import { ArrivalPicker } from "@/components/trucks/arrival-picker";
+import { CallTimePicker } from "@/components/trucks/call-time-picker";
 import { NotePicker } from "@/components/trucks/note-picker";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,8 +22,8 @@ import {
   NativeSelectOption,
 } from "@/components/ui/native-select";
 import { HOME, LOCATION_LABELS } from "@/lib/call-status";
-import { toDateTimeInput } from "@/lib/dates";
 import { DIVISIONS, districtsOf } from "@/lib/geo";
+import { splitPhones } from "@/lib/phone";
 import { logCall } from "@/server/truck-actions";
 
 const NO_PLACE = { division: "", district: "" };
@@ -48,6 +49,8 @@ export function LogCallForm({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
+  // The one that was called. When there are more, the first.
+  const [number] = splitPhones(phone);
   const isHome = place.district === HOME.district;
 
   /** The district decides the division. */
@@ -78,12 +81,14 @@ export function LogCallForm({
   return (
     <DialogContent aria-describedby={undefined} onCloseAutoFocus={onCloseAutoFocus}>
       <DialogHeader>
-        <DialogTitle>{driverName ?? "Driver"}</DialogTitle>
-        {phone && (
-          <div className="text-sm">
-            <PhoneLink phone={phone} />
-          </div>
-        )}
+        <div className="flex items-center gap-3 pr-10">
+          <DialogTitle className="min-w-0 break-words">{driverName ?? "Driver"}</DialogTitle>
+          {number && (
+            <div className="shrink-0 text-sm">
+              <PhoneLink phone={number} />
+            </div>
+          )}
+        </div>
       </DialogHeader>
       <form onSubmit={onSubmit}>
         <FieldGroup>
@@ -145,20 +150,11 @@ export function LogCallForm({
             <FieldTitle>Note</FieldTitle>
             <NotePicker />
           </Field>
-          <Field>
-            <FieldLabel htmlFor="calledAt">Called at</FieldLabel>
-            <Input
-              id="calledAt"
-              name="calledAt"
-              type="datetime-local"
-              defaultValue={toDateTimeInput(new Date(calledAt))}
-              required
-            />
-          </Field>
           {error && <FieldError>{error}</FieldError>}
-          <DialogFooter>
-            <Button type="submit" disabled={pending}>
-              {pending ? "Saving…" : "Save call"}
+          <DialogFooter className="flex-row items-center justify-between sm:justify-between">
+            <CallTimePicker calledAt={calledAt} />
+            <Button type="submit" size="sm" className="flex-none!" disabled={pending}>
+              {pending ? "Saving…" : "Save"}
             </Button>
           </DialogFooter>
         </FieldGroup>

@@ -31,6 +31,11 @@ export function formatDateTime(date: Date) {
   return `${formatDate(date)}, ${time}`;
 }
 
+/** Without the year, such as "31 Jan, 9:15 AM". */
+export function formatDateTimeShort(date: Date) {
+  return formatDateTime(date).replace(/ \d{4}/, "");
+}
+
 export function formatDaysAgo(date: Date) {
   const days = daysAgo(date);
   if (days === 0) return "Today";
