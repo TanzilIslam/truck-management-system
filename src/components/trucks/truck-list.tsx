@@ -9,23 +9,41 @@ import { TruckActions } from "@/components/trucks/truck-actions";
 import { formatSpecs, Rating, truckTitle } from "@/components/trucks/truck-summary";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import type { CallStatus, LocationFilter } from "@/lib/call-status";
 import { getCallTarget } from "@/lib/call-target";
-import { matchesSavedSearch, searchKey, searchLabel, type SavedSearch } from "@/lib/truck-search";
+import {
+  alsoFitsLabel,
+  matchesSavedSearch,
+  searchKey,
+  type SavedSearch,
+  type TruckSearch,
+} from "@/lib/truck-search";
 import type { TruckListItem } from "@/server/trucks";
+
+/** The status that a tab already says, so its trucks don't repeat it. */
+const REPEATED: Partial<Record<LocationFilter, CallStatus>> = {
+  in: "near",
+  call: "good",
+  wait: "skip",
+};
 
 export function TruckList({
   trucks,
   chalanId,
   savedSearches,
-  currentKey,
+  current,
+  tab,
 }: {
   trucks: TruckListItem[];
   /** Set while choosing a truck for this chalan. */
   chalanId?: number;
   savedSearches: SavedSearch[];
-  /** The searchKey() of the search shown now. */
-  currentKey: string;
+  /** The search shown now. */
+  current: Partial<TruckSearch>;
+  /** Not set for a text search, which finds trucks from every tab. */
+  tab?: LocationFilter;
 }) {
+  const currentKey = searchKey(current);
   // Without overflow-anchor the page would scroll along with a truck that moves
   // in the list after a call.
   return (
@@ -33,13 +51,17 @@ export function TruckList({
       {trucks.map((truck) => {
         const title = truckTitle(truck);
         const target = getCallTarget(truck, truck.callStatus, truck.lastCall);
-        const alsoFits = savedSearches.filter(
-          (search) => searchKey(search) !== currentKey && matchesSavedSearch(search, truck),
+        const alsoFits = alsoFitsLabel(
+          savedSearches.filter(
+            (search) => searchKey(search) !== currentKey && matchesSavedSearch(search, truck),
+          ),
+          current,
         );
+        const number = truck.truckNumber !== title && truck.truckNumber;
         return (
           <li
             key={truck.id}
-            className="relative grid grid-cols-[1fr_auto] gap-3 p-4 max-md:gap-y-1 max-md:p-3 md:grid-cols-[1.2fr_1fr_1.2fr_auto] md:items-center"
+            className="relative grid grid-cols-[1fr_auto] gap-3 p-4 max-md:gap-y-1 max-md:px-3 max-md:pt-2.5 max-md:pb-1 md:grid-cols-[1.2fr_1fr_1.2fr_auto] md:items-center"
           >
             {/* One column on phones, two on larger screens. */}
             <div className="space-y-1 text-sm md:contents">
@@ -62,22 +84,30 @@ export function TruckList({
                 </div>
               </div>
               <div className="space-y-1">
-                {truck.truckNumber && <p>{truck.truckNumber}</p>}
+                {number && <p className="max-md:hidden">{number}</p>}
                 <p className="text-muted-foreground">{formatSpecs(truck)}</p>
-                {alsoFits.length > 0 && (
-                  <p className="font-medium">Also fits: {alsoFits.map(searchLabel).join(", ")}</p>
-                )}
+                {alsoFits && <p className="font-medium max-md:hidden">Also: {alsoFits}</p>}
               </div>
             </div>
 
-            <div className="max-w-36 max-md:text-right md:max-w-none">
+            <div className="max-w-44 max-md:text-right md:max-w-none">
               <LastCall
                 truckId={truck.id}
                 title={title}
                 call={truck.lastCall}
                 status={truck.callStatus}
+                hideStatus={tab && REPEATED[tab] === truck.callStatus}
               />
             </div>
+
+            {(alsoFits || truck.lastCall?.note) && (
+              <div className="col-span-2 space-y-1 text-sm md:hidden">
+                {truck.lastCall?.note && (
+                  <p className="text-muted-foreground">{truck.lastCall.note}</p>
+                )}
+                {alsoFits && <p className="font-medium">Also: {alsoFits}</p>}
+              </div>
+            )}
 
             <div className="flex items-center gap-1 max-md:col-span-2">
               <TruckActions
@@ -86,7 +116,8 @@ export function TruckList({
                 chalanId={chalanId}
                 iconOnly
               />
-              <span className="ml-auto md:hidden">
+              <span className="ml-auto flex min-w-0 items-center gap-3 text-sm md:hidden">
+                {number && <span className="min-w-0 truncate">{number}</span>}
                 <Rating value={truck.rating} />
               </span>
               {/* On phones these are on the truck's own page. */}

@@ -9,7 +9,6 @@ import { TruckFilterBar } from "@/components/trucks/truck-filters";
 import { TruckList } from "@/components/trucks/truck-list";
 import { Button } from "@/components/ui/button";
 import { truckFiltersSchema } from "@/lib/truck-schema";
-import { searchKey } from "@/lib/truck-search";
 import { getSearchMemory } from "@/server/truck-search";
 import { getTruckFilterOptions, getTrucks } from "@/server/trucks";
 
@@ -54,7 +53,8 @@ export default async function TrucksPage({ searchParams }: PageProps<"/trucks">)
           trucks={trucks}
           chalanId={filters.chalan}
           savedSearches={savedSearches}
-          currentKey={searchKey(filters)}
+          current={filters}
+          tab={filters.q ? undefined : location}
         />
       ) : (
         <EmptyList

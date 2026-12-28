@@ -2,6 +2,7 @@
 
 import { PlusIcon, XIcon } from "lucide-react";
 
+import { ChoiceButton } from "@/components/choice-button";
 import { Button } from "@/components/ui/button";
 import {
   searchKey,
@@ -48,14 +49,12 @@ export function SavedSearches({
         </Button>
       )}
       {searches.length > 0 && (
-        <Button
-          variant={currentKey === "" ? "default" : "outline"}
-          size="sm"
-          aria-pressed={currentKey === ""}
+        <ChoiceButton
+          selected={currentKey === ""}
           onClick={() => onSelect(toSavedSearch({}))}
         >
           All
-        </Button>
+        </ChoiceButton>
       )}
       {searches.map((search) => {
         const key = searchKey(search);
@@ -63,14 +62,9 @@ export function SavedSearches({
         const selected = key === currentKey;
         return (
           <div key={key} className="flex shrink-0 gap-1">
-            <Button
-              variant={selected ? "default" : "outline"}
-              size="sm"
-              aria-pressed={selected}
-              onClick={() => onSelect(search)}
-            >
+            <ChoiceButton selected={selected} onClick={() => onSelect(search)}>
               {label}
-            </Button>
+            </ChoiceButton>
             {selected && (
               <Button
                 variant="ghost"

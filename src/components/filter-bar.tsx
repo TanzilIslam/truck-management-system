@@ -1,6 +1,6 @@
 "use client";
 
-import { SlidersHorizontalIcon } from "lucide-react";
+import { CheckIcon, FunnelXIcon, SlidersHorizontalIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,8 @@ export function FilterBar({
   pending,
   action,
   below,
+  popup,
+  popupFooter,
   children,
 }: {
   search?: ReactNode;
@@ -35,6 +37,10 @@ export function FilterBar({
   action?: ReactNode;
   /** Stays in view on phones, together with the search. */
   below?: ReactNode;
+  /** What the popup on phones shows, when that is not the same as the row. */
+  popup?: ReactNode;
+  /** On the left of the buttons in the popup. */
+  popupFooter?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -70,13 +76,29 @@ export function FilterBar({
             <DialogHeader>
               <DialogTitle>Filters</DialogTitle>
             </DialogHeader>
-            <div className="grid grid-cols-2 gap-3">{children}</div>
-            <DialogFooter>
-              <Button variant="outline" onClick={onClear}>
-                Clear
+            {popup ?? <div className="grid grid-cols-2 gap-3">{children}</div>}
+            <DialogFooter className="justify-end">
+              {popupFooter}
+              <Button
+                variant="outline"
+                size="icon-lg"
+                className="w-12 flex-none! pointer-coarse:w-12"
+                aria-label="Clear filters"
+                title="Clear filters"
+                disabled={activeCount === 0}
+                onClick={onClear}
+              >
+                <FunnelXIcon />
               </Button>
               <DialogClose asChild>
-                <Button>Show results</Button>
+                <Button
+                  size="icon-lg"
+                  className="w-12 flex-none! pointer-coarse:w-12"
+                  aria-label="Show results"
+                  title="Show results"
+                >
+                  <CheckIcon />
+                </Button>
               </DialogClose>
             </DialogFooter>
           </DialogContent>

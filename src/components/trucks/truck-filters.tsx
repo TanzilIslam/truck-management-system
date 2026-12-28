@@ -5,8 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 
+import { ChoiceButton } from "@/components/choice-button";
 import { FilterBar } from "@/components/filter-bar";
+import { SwipeRow } from "@/components/swipe-row";
 import { LocationTabs } from "@/components/trucks/location-tabs";
+import { RatingStars } from "@/components/trucks/rating-picker";
 import { SavedSearches } from "@/components/trucks/saved-searches";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -51,10 +54,22 @@ export function TruckFilterBar({
   const url = toUrl(filters);
   const isTextSearch = Boolean(filters.q);
   useEffect(() => {
-    if (!isTextSearch && !new URLSearchParams(window.location.search).has("location")) {
-      window.history.replaceState(null, "", url);
-    }
-  }, [url, isTextSearch]);
+    if (pending || isTextSearch) return;
+    // Later, because it stops any page or filter that is still loading.
+    const later = setTimeout(() => {
+      if (!new URLSearchParams(window.location.search).has("location")) {
+        window.history.replaceState(null, "", url);
+      }
+    }, 300);
+    const onClick = (event: MouseEvent) => {
+      if ((event.target as Element).closest('a[href^="/"]')) clearTimeout(later);
+    };
+    document.addEventListener("click", onClick, true);
+    return () => {
+      clearTimeout(later);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, [url, isTextSearch, pending]);
 
   function apply(next: TruckSearch) {
     clearTimeout(timer.current);
@@ -82,21 +97,23 @@ export function TruckFilterBar({
     startTransition(() => router.refresh());
   }
 
-  // Selects also apply any search text still waiting for its timer.
+  // Also applies any search text still waiting for its timer.
+  function applyFilter(key: keyof TruckSearch, value: string) {
+    apply({
+      ...values,
+      q: search.trim(),
+      // Other trucks, so start again at the first tab that has some.
+      location: key === "sort" ? values.location : undefined,
+      [key]: value,
+    } as TruckSearch);
+  }
+
   const select = (key: keyof TruckSearch, label: string, options: [string, string][]) => (
     <NativeSelect
       aria-label={label}
       className="w-full"
       value={String(values[key] ?? "")}
-      onChange={(e) =>
-        apply({
-          ...values,
-          q: search.trim(),
-          // Other trucks, so start again at the first tab that has some.
-          location: key === "sort" ? values.location : undefined,
-          [key]: e.target.value,
-        } as TruckSearch)
-      }
+      onChange={(e) => applyFilter(key, e.target.value)}
     >
       {!(key in DEFAULTS) && <NativeSelectOption value="">{label}</NativeSelectOption>}
       {options.map(([value, text]) => (
@@ -106,6 +123,35 @@ export function TruckFilterBar({
       ))}
     </NativeSelect>
   );
+
+  // The same filters on phones, one tap each. A second tap removes the filter.
+  const row = (
+    key: keyof TruckSearch,
+    label: string,
+    options: [string, string][],
+    showLabel = false,
+  ) => (
+    <SwipeRow label={label} showLabel={showLabel}>
+      {options.map(([value, text]) => {
+        const selected = String(values[key] ?? "") === value;
+        return (
+          <ChoiceButton
+            key={value}
+            className="min-w-9 grow px-2"
+            selected={selected}
+            onClick={() => applyFilter(key, selected && !(key in DEFAULTS) ? "" : value)}
+          >
+            {text}
+          </ChoiceButton>
+        );
+      })}
+    </SwipeRow>
+  );
+
+  const sizeOptions = sizes.map((n): [string, string] => [String(n), `${n} ft`]);
+  const tonOptions = tons.map((n): [string, string] => [String(n), `${n} ton`]);
+  const rotationOptions = DIVISIONS.map((d): [string, string] => [d, d]);
+  const typeOptions = TRUCK_TYPES.map((t): [string, string] => [t, t]);
 
   const activeCount = [...toParams(values).keys()].filter(
     (key) => !["q", "chalan", "location"].includes(key),
@@ -147,11 +193,52 @@ export function TruckFilterBar({
             onChange={onSearchesChange}
           />
         }
+        popup={
+          <div className="flex min-w-0 flex-col gap-3">
+            {row("size", "Size", sizeOptions)}
+            {row("ton", "Load capacity", tonOptions)}
+            {row("rotation", "Rotation", rotationOptions, true)}
+            {row("type", "Type", typeOptions)}
+            {row(
+              "status",
+              "Status",
+              [
+                ["active", "Active"],
+                ["inactive", "Inactive"],
+                ["all", "Both"],
+              ],
+              true,
+            )}
+            {row(
+              "sort",
+              "Sort",
+              [
+                ["call", "Good to call"],
+                ["newest", "Newest"],
+                ["rating", "Best rating"],
+              ],
+              true,
+            )}
+          </div>
+        }
+        popupFooter={
+          <div className="mr-auto -ml-2 flex items-center">
+            <RatingStars
+              orMore
+              value={values.rating ?? 0}
+              onChange={(rating) => applyFilter("rating", rating ? String(rating) : "")}
+            />
+            {/* 3 stars also finds 4 and 5. */}
+            <span aria-hidden className="-ml-1 w-1 text-sm">
+              {values.rating && values.rating < 5 ? "+" : ""}
+            </span>
+          </div>
+        }
       >
-        {select("size", "Any size", sizes.map((n) => [String(n), `${n} ft`]))}
-        {select("ton", "Any ton", tons.map((n) => [String(n), `${n} ton`]))}
-        {select("rotation", "Any rotation", DIVISIONS.map((d) => [d, d]))}
-        {select("type", "Any type", TRUCK_TYPES.map((t) => [t, t]))}
+        {select("size", "Any size", sizeOptions)}
+        {select("ton", "Any ton", tonOptions)}
+        {select("rotation", "Any rotation", rotationOptions)}
+        {select("type", "Any type", typeOptions)}
         {select("rating", "Any rating", [
           ["1", "Has a rating"],
           ["2", "2+ stars"],

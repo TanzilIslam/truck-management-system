@@ -47,6 +47,19 @@ export function searchLabel(search: SavedSearch) {
     .join(" · ");
 }
 
+/**
+ * The other searches a truck fits, short enough for one line in the list. The
+ * list already shows the size and so on, so only the rotation is new.
+ */
+export function alsoFitsLabel(searches: SavedSearch[], current: Partial<TruckSearch>) {
+  const labels = searches.map((search) =>
+    search.rotation && search.rotation !== current.rotation
+      ? search.rotation
+      : searchLabel(search),
+  );
+  return [...new Set(labels)].join(", ");
+}
+
 /** The same rules as buildWhere() in src/server/trucks.ts. */
 export function matchesSavedSearch(
   search: SavedSearch,
