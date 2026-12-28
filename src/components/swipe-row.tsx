@@ -2,11 +2,22 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 
+import { cn } from "@/lib/utils";
+
 /**
- * One row of buttons, to swipe left and right on phones. It has the width of a
- * card, so the last button is cut off and shows that there are more.
+ * One row of buttons, to swipe left and right on phones. It reaches the edge of
+ * the card or popup, so the last button is cut off and shows that there are more.
  */
-export function SwipeRow({ label, children }: { label: string; children: ReactNode }) {
+export function SwipeRow({
+  label,
+  showLabel,
+  children,
+}: {
+  label: string;
+  /** Puts the label in front, for buttons that don't explain themselves. */
+  showLabel?: boolean;
+  children: ReactNode;
+}) {
   const row = useRef<HTMLDivElement>(null);
 
   // A saved choice can be outside the screen.
@@ -21,13 +32,24 @@ export function SwipeRow({ label, children }: { label: string; children: ReactNo
   }, []);
 
   return (
-    <div
-      ref={row}
-      role="group"
-      aria-label={label}
-      className="relative -my-1 flex gap-1.5 overflow-x-auto py-1 [scrollbar-width:none] max-md:-mx-3 max-md:px-3 md:flex-wrap"
-    >
-      {children}
+    <div className="flex min-w-0 items-center gap-2">
+      {showLabel && (
+        <span aria-hidden className="shrink-0 text-sm text-muted-foreground">
+          {label}
+        </span>
+      )}
+      <div
+        ref={row}
+        role="group"
+        aria-label={label}
+        className={cn(
+          "relative -my-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto py-1 [scrollbar-width:none] max-md:-mr-3 max-md:pr-3 max-md:in-data-[slot=dialog-content]:-mr-4 max-md:in-data-[slot=dialog-content]:pr-4 md:flex-wrap",
+          !showLabel &&
+            "max-md:-ml-3 max-md:pl-3 max-md:in-data-[slot=dialog-content]:-ml-4 max-md:in-data-[slot=dialog-content]:pl-4",
+        )}
+      >
+        {children}
+      </div>
     </div>
   );
 }

@@ -15,7 +15,12 @@ export function ChoiceButton({
       variant="outline"
       size="sm"
       aria-pressed={selected}
-      className={cn(selected && "border-primary inset-ring inset-ring-primary", className)}
+      className={cn(
+        // Not red inside a field with an error.
+        "text-foreground",
+        selected && "border-primary inset-ring inset-ring-primary",
+        className,
+      )}
       {...props}
     />
   );

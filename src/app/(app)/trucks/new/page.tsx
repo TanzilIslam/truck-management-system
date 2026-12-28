@@ -9,7 +9,8 @@ export default async function NewTruckPage() {
   await requireAdmin();
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <h1 className="text-lg md:text-xl font-semibold">Add truck</h1>
+      {/* Phones have no room for it. */}
+      <h1 className="text-xl font-semibold max-md:sr-only">Add truck</h1>
       <TruckForm />
     </div>
   );

@@ -3,8 +3,9 @@
 import { PaletteIcon, XIcon } from "lucide-react";
 import { useState } from "react";
 
+import { BorderLabel } from "@/components/border-label";
 import { Button } from "@/components/ui/button";
-import { Field, FieldLabel } from "@/components/ui/field";
+import { Field } from "@/components/ui/field";
 
 /** Opens the color picker of the phone or browser. Saves a code like "#ff0000". */
 export function ColorField({
@@ -15,7 +16,7 @@ export function ColorField({
 }: {
   name: string;
   label: string;
-  /** Shown in place of the label, for a narrow field. */
+  /** Shown in the field, which is narrow. */
   shortLabel: string;
   defaultValue?: string;
 }) {
@@ -24,16 +25,16 @@ export function ColorField({
 
   return (
     <Field>
-      <FieldLabel htmlFor={name}>{shortLabel}</FieldLabel>
       <input type="hidden" name={name} value={color} />
-      <div className="flex h-8 items-center gap-1 rounded-lg border border-input pl-1 has-[input:focus-visible]:border-ring has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-ring/50 pointer-coarse:h-9">
+      <div className="relative flex h-8 items-center gap-1 rounded-lg border border-input pl-1 has-[input:focus-visible]:border-ring has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-ring/50 pointer-coarse:h-9">
         <div className="relative flex h-6 min-w-0 flex-1 items-center">
           {code ? (
-            <span className="size-full rounded-md border" style={{ backgroundColor: code }} />
+            <span className="mt-2 h-4 w-full rounded-sm border" style={{ backgroundColor: code }} />
           ) : (
-            <span className="flex min-w-0 items-center gap-2 pl-1.5 text-sm text-muted-foreground">
+            <span className="flex min-w-0 items-center gap-1.5 pl-1 text-sm text-muted-foreground">
+              {!color && <PaletteIcon className="size-4 shrink-0" />}
               {/* An old color can be a word, like "Red". */}
-              {color ? <span className="truncate">{color}</span> : <PaletteIcon className="size-4" />}
+              <span className="truncate">{color || shortLabel}</span>
             </span>
           )}
           {/* On top of the preview, so that a tap opens the picker. Starts at grey,
@@ -59,6 +60,9 @@ export function ColorField({
             <XIcon />
           </Button>
         )}
+        <BorderLabel htmlFor={name} hidden={!color}>
+          {shortLabel}
+        </BorderLabel>
       </div>
     </Field>
   );

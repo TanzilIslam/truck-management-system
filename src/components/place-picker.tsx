@@ -2,7 +2,6 @@
 
 import { ChoiceButton } from "@/components/choice-button";
 import { SwipeRow } from "@/components/swipe-row";
-import { FieldTitle } from "@/components/ui/field";
 import { HOME } from "@/lib/call-status";
 import { DIVISIONS, districtsOf } from "@/lib/geo";
 
@@ -58,7 +57,6 @@ export function PlacePicker({
     <div className="space-y-2">
       <input type="hidden" name={divisionName} value={value.division} />
       <input type="hidden" name={districtName} value={value.district} />
-      <FieldTitle>Division</FieldTitle>
       <ChoiceRow
         label="Division"
         options={DIVISIONS}

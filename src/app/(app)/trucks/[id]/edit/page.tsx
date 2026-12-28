@@ -12,7 +12,8 @@ export default async function EditTruckPage({ params }: PageProps<"/trucks/[id]/
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <h1 className="text-lg md:text-xl font-semibold">Edit truck</h1>
+      {/* Phones have no room for it. */}
+      <h1 className="text-xl font-semibold max-md:sr-only">Edit truck</h1>
       <TruckForm truck={truck} />
     </div>
   );

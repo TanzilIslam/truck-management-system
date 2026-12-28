@@ -18,7 +18,8 @@ export default async function NewChalanPage({ searchParams }: PageProps<"/chalan
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <h1 className="text-lg md:text-xl font-semibold">Add chalan</h1>
+      {/* Phones have no room for it. */}
+      <h1 className="text-xl font-semibold max-md:sr-only">Add chalan</h1>
       <ChalanForm
         key={truck?.id}
         truck={truck}

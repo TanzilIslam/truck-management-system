@@ -3,18 +3,18 @@
 import { useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
 
-import { PlaceFields } from "@/components/place-fields";
+import { PlacePicker } from "@/components/place-picker";
 import { QuickPick } from "@/components/quick-pick";
+import { SaveButton } from "@/components/save-button";
 import { ArrivalPicker } from "@/components/trucks/arrival-picker";
 import { CallTimePicker } from "@/components/trucks/call-time-picker";
-import { Button } from "@/components/ui/button";
 import {
   DialogContent,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Field, FieldError, FieldGroup, FieldTitle } from "@/components/ui/field";
+import { FieldError, FieldGroup } from "@/components/ui/field";
 import { HOME, LOCATION_LABELS } from "@/lib/call-status";
 import { logCall } from "@/server/truck-actions";
 
@@ -67,19 +67,21 @@ export function LogCallForm({
       </DialogHeader>
       <form onSubmit={onSubmit}>
         <FieldGroup>
-          <div className="grid grid-cols-2 gap-4">
-            <PlaceFields
-              divisionName="division"
-              districtName="district"
-              value={place}
-              onChange={setPlace}
-            />
-          </div>
+          <PlacePicker
+            divisionName="division"
+            districtName="district"
+            value={place}
+            onChange={setPlace}
+          />
           {!isHome && (
-            <Field>
-              <FieldTitle>Coming to Bhola</FieldTitle>
-              <ArrivalPicker value={arrivesOn} onChange={setArrivesOn} />
-            </Field>
+            <div className="flex items-center gap-2">
+              <span aria-hidden className="text-sm text-muted-foreground">
+                Coming
+              </span>
+              <div className="min-w-0 flex-1">
+                <ArrivalPicker value={arrivesOn} onChange={setArrivesOn} />
+              </div>
+            </div>
           )}
           <QuickPick
             name="note"
@@ -90,9 +92,7 @@ export function LogCallForm({
           {error && <FieldError>{error}</FieldError>}
           <DialogFooter className="flex-row items-center justify-between sm:justify-between">
             <CallTimePicker calledAt={calledAt} />
-            <Button type="submit" size="sm" className="flex-none!" disabled={pending}>
-              {pending ? "Saving…" : "Save"}
-            </Button>
+            <SaveButton label="Save" pending={pending} />
           </DialogFooter>
         </FieldGroup>
       </form>

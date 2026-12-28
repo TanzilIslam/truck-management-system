@@ -3,7 +3,7 @@
 import { useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
+import { SaveButton } from "@/components/save-button";
 import {
   Dialog,
   DialogContent,
@@ -66,10 +66,8 @@ export function FormDialog({
         <form onSubmit={onSubmit}>
           <FieldGroup>
             {children(errors)}
-            <DialogFooter>
-              <Button type="submit" disabled={pending}>
-                {pending ? "Saving…" : "Save"}
-              </Button>
+            <DialogFooter className="justify-end">
+              <SaveButton label="Save" pending={pending} />
             </DialogFooter>
           </FieldGroup>
         </form>

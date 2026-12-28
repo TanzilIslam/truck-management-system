@@ -2,9 +2,10 @@
 
 import { useState, type ReactNode } from "react";
 
-import { CheckboxGroup } from "@/components/checkbox-group";
+import { AddressField } from "@/components/address-field";
 import { FormDialog } from "@/components/form-dialog";
-import { PlaceFields } from "@/components/place-fields";
+import { MultiPick } from "@/components/multi-pick";
+import { PlacePicker } from "@/components/place-picker";
 import { TextField } from "@/components/text-field";
 import type { FieldErrors } from "@/lib/form-schema";
 import { saveMokam } from "@/server/mokam-actions";
@@ -24,27 +25,29 @@ function MokamFields({
     division: mokam?.division ?? "",
     district: mokam?.district ?? "",
   });
+  const [address, setAddress] = useState(mokam?.address ?? "");
 
   return (
     <>
-      <TextField name="name" label="Name" errors={errors} defaultValue={mokam?.name ?? ""} />
-      <TextField name="phone" label="Phone" type="tel" errors={errors} defaultValue={mokam?.phone ?? ""} />
-      <div className="grid grid-cols-2 gap-4">
-        <PlaceFields
-          divisionName="division"
-          districtName="district"
-          value={place}
-          onChange={setPlace}
-        />
+      <div className="grid grid-cols-2 gap-3">
+        <TextField name="name" label="Mokam name" errors={errors} defaultValue={mokam?.name ?? ""} />
+        <TextField name="phone" label="Phone" type="tel" errors={errors} defaultValue={mokam?.phone ?? ""} />
       </div>
-      <TextField name="address" label="Address" errors={errors} defaultValue={mokam?.address ?? ""} />
-      <CheckboxGroup
+      <PlacePicker
+        divisionName="division"
+        districtName="district"
+        value={place}
+        onChange={setPlace}
+      />
+      <MultiPick
         name="productIds"
-        legend="Products"
+        label="Products"
         options={products.map((p) => ({ value: p.id, label: p.productName }))}
         selected={mokam?.productIds}
+        selectedFirst
         emptyText="Add products first, on the Products page."
       />
+      <AddressField name="address" value={address} onChange={setAddress} />
     </>
   );
 }

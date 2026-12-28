@@ -1,27 +1,24 @@
 "use client";
 
-import { CheckIcon, LoaderCircleIcon, XIcon } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { AddressField } from "@/components/address-field";
 import { ColorField } from "@/components/color-field";
-import { Disclosure } from "@/components/disclosure";
 import { FormFooter } from "@/components/form-footer";
+import { MultiPick } from "@/components/multi-pick";
 import { PlacePicker } from "@/components/place-picker";
 import { QuickPick } from "@/components/quick-pick";
+import { SearchSelect } from "@/components/search-select";
 import { TextField } from "@/components/text-field";
-import { CompanySelect } from "@/components/trucks/company-select";
 import { RatingPicker } from "@/components/trucks/rating-picker";
-import { RotationPicker } from "@/components/trucks/rotation-picker";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
-import { Textarea } from "@/components/ui/textarea";
 import type { trucks } from "@/db/schema";
 import type { FieldErrors } from "@/lib/form-schema";
+import { DIVISIONS } from "@/lib/geo";
 import { TRUCK_TYPES } from "@/lib/options";
 import { saveTruck } from "@/server/truck-actions";
 
@@ -31,6 +28,12 @@ const range = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => String(from + i));
 const SIZES = range(9, 24);
 const TONS = range(7, 24);
+const COMPANIES = [
+  "Tata Motors", "Ashok Leyland", "Isuzu Motors", "Hino Motors", "Eicher Motors",
+  "Mahindra & Mahindra", "Volvo Trucks", "Foton Motor", "Dongfeng Motor", "FAW Group",
+  "Mitsubishi Fuso", "MAN Truck & Bus", "Scania", "Hyundai Motor", "JAC", "JMC",
+];
+const toOption = (text: string) => ({ value: text, label: text });
 type Person = {
   name: string;
   phone: string;
@@ -77,16 +80,11 @@ function PersonFields({
         value={value}
         onChange={(place) => onChange({ ...value, ...place })}
       />
-      <Disclosure label="Address" preview={value.address}>
-        <Textarea
-          name={`${prefix}Address`}
-          aria-label="Address"
-          rows={2}
-          maxLength={500}
-          value={value.address}
-          onChange={(e) => onChange({ ...value, address: e.target.value })}
-        />
-      </Disclosure>
+      <AddressField
+        name={`${prefix}Address`}
+        value={value.address}
+        onChange={(address) => onChange({ ...value, address })}
+      />
     </div>
   );
 }
@@ -114,6 +112,11 @@ export function TruckForm({ truck }: { truck?: Truck }) {
     !truck || JSON.stringify(savedOwner) === JSON.stringify(driver),
   );
   const [owner, setOwner] = useState<Person>(ownerIsDriver ? NOBODY : savedOwner);
+
+  const savedCompany = truck?.truckCompany;
+  // Keeps a saved company that is not on the list.
+  const companies =
+    savedCompany && !COMPANIES.includes(savedCompany) ? [savedCompany, ...COMPANIES] : COMPANIES;
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -181,12 +184,13 @@ export function TruckForm({ truck }: { truck?: Truck }) {
                 options={TRUCK_TYPES}
                 defaultValue={truck?.truckType ?? ""}
               />
-              <CompanySelect defaultValue={truck?.truckCompany ?? ""} />
+              <SearchSelect name="truckCompany" label="Company" options={companies.map(toOption)} defaultValue={truck?.truckCompany} />
             </div>
             <QuickPick
               name="truckSize"
               label="Size (feet)"
               swipe
+              unit="ft"
               options={SIZES}
               defaultValue={String(truck?.truckSize ?? "")}
               other={{ type: "number", step: "any", min: "0" }}
@@ -196,18 +200,22 @@ export function TruckForm({ truck }: { truck?: Truck }) {
               name="truckLoadCapacity"
               label="Load capacity (ton)"
               swipe
+              unit="ton"
               options={TONS}
               defaultValue={String(truck?.truckLoadCapacity ?? "")}
               other={{ type: "number", step: "any", min: "0" }}
               error={errors.truckLoadCapacity?.[0]}
             />
-            <RotationPicker defaultValue={truck?.truckRotation} />
-            <div className="grid grid-cols-2 gap-x-4 max-md:gap-x-3">
+            <MultiPick
+              name="truckRotation"
+              label="Rotation"
+              options={DIVISIONS.map(toOption)}
+              selected={truck?.truckRotation}
+            />
+            <div className="grid grid-cols-3 gap-x-4 max-md:gap-x-3">
               <TextField name="truckModel" label="Model" errors={errors} defaultValue={truck?.truckModel ?? ""} />
-              <div className="grid grid-cols-2 gap-2">
-                <ColorField name="truckColor" label="Body color" shortLabel="Body" defaultValue={truck?.truckColor ?? ""} />
-                <ColorField name="truckCabinetColor" label="Cabinet color" shortLabel="Cabinet" defaultValue={truck?.truckCabinetColor ?? ""} />
-              </div>
+              <ColorField name="truckColor" label="Body color" shortLabel="Body" defaultValue={truck?.truckColor ?? ""} />
+              <ColorField name="truckCabinetColor" label="Cabinet color" shortLabel="Cabinet" defaultValue={truck?.truckCabinetColor ?? ""} />
             </div>
 
             {truck ? (
@@ -222,26 +230,12 @@ export function TruckForm({ truck }: { truck?: Truck }) {
         </CardContent>
       </Card>
 
-      <FormFooter start={<RatingPicker defaultValue={truck?.rating ?? null} />}>
-        <Button
-          type="submit"
-          size="icon-lg"
-          className="w-12 pointer-coarse:w-12"
-          aria-label="Save truck"
-          title="Save truck"
-          disabled={pending}
-        >
-          {pending ? <LoaderCircleIcon className="animate-spin" /> : <CheckIcon />}
-        </Button>
-        <Button variant="outline" size="icon-lg" className="w-12 pointer-coarse:w-12" asChild>
-          <Link
-            href={truck ? `/trucks/${truck.id}` : "/trucks"}
-            aria-label="Cancel"
-            title="Cancel"
-          >
-            <XIcon />
-          </Link>
-        </Button>
+      <FormFooter
+        saveLabel="Save truck"
+        cancelHref={truck ? `/trucks/${truck.id}` : "/trucks"}
+        pending={pending}
+      >
+        <RatingPicker defaultValue={truck?.rating ?? null} />
       </FormFooter>
     </form>
   );
