@@ -17,7 +17,7 @@ function arrivalLabel(day: string) {
   if (days < 0) return `Was due ${formatDayShort(day)}`;
   if (days === 0) return "Coming today";
   if (days === 1) return "Coming tomorrow";
-  return `Coming ${formatDayShort(day)}`;
+  return `Coming in ${days} days`;
 }
 
 function label(status: CallStatus, call: Call | null) {

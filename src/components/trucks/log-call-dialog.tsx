@@ -29,7 +29,7 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { HOME } from "@/lib/call-status";
+import { HOME, LOCATION_LABELS } from "@/lib/call-status";
 import { dayFromNow, toDateTimeInput } from "@/lib/dates";
 import { DIVISIONS } from "@/lib/geo";
 import { writeCookie } from "@/lib/truck-search";
@@ -165,7 +165,7 @@ export function LogCallForm({
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    const isHidden = !isHome && arrivesOn === "";
+    const tab = LOCATION_LABELS[isHome ? "in" : arrivesOn ? "coming" : "wait"];
     startTransition(async () => {
       try {
         const result = await logCall(truckId, formData);
@@ -173,9 +173,7 @@ export function LogCallForm({
           setError(result.error);
           return;
         }
-        toast.success(
-          isHidden ? "Call saved. The truck is hidden from the list for now." : "Call saved",
-        );
+        toast.success(`Call saved. The truck is now under "${tab}".`);
         onDone();
       } catch {
         setError("Could not save the call. Please try again.");

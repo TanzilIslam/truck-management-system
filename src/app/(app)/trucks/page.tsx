@@ -22,7 +22,7 @@ export default async function TrucksPage({ searchParams }: PageProps<"/trucks">)
   if (Object.keys(query).length === 0 && lastUrl !== "/trucks") redirect(lastUrl);
 
   const { page: requestedPage, ...filters } = truckFiltersSchema.parse(query);
-  const [{ trucks, total, counts, page, pageCount }, options] = await Promise.all([
+  const [{ trucks, total, counts, location, page, pageCount }, options] = await Promise.all([
     getTrucks({ ...filters, page: requestedPage }),
     getTruckFilterOptions(),
   ]);
@@ -44,7 +44,7 @@ export default async function TrucksPage({ searchParams }: PageProps<"/trucks">)
         </div>
       )}
 
-      <TruckFilterBar filters={filters} savedSearches={savedSearches} counts={counts} {...options} />
+      <TruckFilterBar filters={{ ...filters, location }} savedSearches={savedSearches} counts={counts} {...options} />
 
       {trucks.length > 0 ? (
         <TruckList
@@ -56,11 +56,11 @@ export default async function TrucksPage({ searchParams }: PageProps<"/trucks">)
       ) : (
         <EmptyList
           title="No trucks found"
-          description="Try another location or fewer filters."
+          description="Try another tab or fewer filters."
         />
       )}
 
-      <Pagination pathname="/trucks" query={query} page={page} pageCount={pageCount} />
+      <Pagination pathname="/trucks" query={{ ...query, location }} page={page} pageCount={pageCount} />
     </div>
   );
 }

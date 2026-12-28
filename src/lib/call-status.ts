@@ -10,7 +10,7 @@ export const HOME = { division: "Barishal", district: "Bhola" } as const;
 export const NEAR_DAYS = 2;
 
 /** Drivers who are elsewhere can't be back sooner, and calls disturb them. */
-export const AWAY_DAYS = 3;
+export const AWAY_DAYS = 2;
 
 /**
  * near: just said to be in Bhola
@@ -45,6 +45,13 @@ export function shouldWait(status: CallStatus, lastCall: Call | null) {
   return status === "skip" || status === "unknown";
 }
 
-/** "call" are the trucks worth a call now. "wait" are all the others. */
-export const LOCATION_FILTERS = ["call", "near", "coming", "wait", "all"] as const;
+/** The tabs of the trucks page, best leads first. Every truck is in one of them. */
+export const LOCATION_FILTERS = ["in", "coming", "call", "wait"] as const;
 export type LocationFilter = (typeof LOCATION_FILTERS)[number];
+
+export const LOCATION_LABELS: Record<LocationFilter, string> = {
+  in: "In",
+  coming: "Coming",
+  call: "Can call",
+  wait: "Not now",
+};

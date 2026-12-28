@@ -43,6 +43,16 @@ export function TruckFilterBar({
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  // Puts the chosen tab in the address. Without it, the tab could change by
+  // itself when a logged call moves a truck. A redirect would close the popup.
+  const url = toUrl(filters);
+  const isTextSearch = Boolean(filters.q);
+  useEffect(() => {
+    if (!isTextSearch && !new URLSearchParams(window.location.search).has("location")) {
+      window.history.replaceState(null, "", url);
+    }
+  }, [url, isTextSearch]);
+
   function apply(next: TruckSearch) {
     clearTimeout(timer.current);
     // Opening the trucks page again brings these filters back.
@@ -76,7 +86,13 @@ export function TruckFilterBar({
       className="w-full"
       value={String(values[key] ?? "")}
       onChange={(e) =>
-        apply({ ...values, q: search.trim(), [key]: e.target.value } as TruckSearch)
+        apply({
+          ...values,
+          q: search.trim(),
+          // Other trucks, so start again at the first tab that has some.
+          location: key === "sort" ? values.location : undefined,
+          [key]: e.target.value,
+        } as TruckSearch)
       }
     >
       {!(key in DEFAULTS) && <NativeSelectOption value="">{label}</NativeSelectOption>}
@@ -116,7 +132,7 @@ export function TruckFilterBar({
             current={values}
             onSelect={(saved) => {
               setSearch("");
-              apply({ ...values, q: undefined, ...saved });
+              apply({ ...values, q: undefined, location: undefined, ...saved });
             }}
             onChange={onSearchesChange}
           />

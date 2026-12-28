@@ -19,6 +19,7 @@ import {
   AWAY_DAYS,
   getCallStatus,
   HOME,
+  LOCATION_FILTERS,
   NEAR_DAYS,
   type CallStatus,
   type LocationFilter,
@@ -85,30 +86,32 @@ export async function getTrucks(filters: TruckFilters) {
     when ${daysSinceCall} <= ${AWAY_DAYS} then 'skip'
     else 'good' end`;
   const inLocation: Record<LocationFilter, SQL> = {
-    call: sql`${callStatus} not in ('skip', 'unknown')`,
-    near: sql`${callStatus} = 'near'`,
+    in: sql`${callStatus} = 'near'`,
     coming: sql`${callStatus} = 'coming'`,
-    wait: sql`${callStatus} in ('skip', 'unknown')`,
-    all: sql`true`,
+    call: sql`${callStatus} = 'good'`,
+    wait: sql`${callStatus} in ('unknown', 'skip')`,
   };
   const countIn = (location: LocationFilter) =>
     sql<number>`(count(*) filter (where ${inLocation[location]}))::int`;
 
   const [counts] = await db
     .select({
-      call: countIn("call"),
-      near: countIn("near"),
+      in: countIn("in"),
       coming: countIn("coming"),
+      call: countIn("call"),
       wait: countIn("wait"),
-      all: countIn("all"),
     })
     .from(trucks)
     .leftJoinLateral(lastCall, sql`true`)
     .where(where);
 
+  const location =
+    filters.location ?? LOCATION_FILTERS.find((name) => counts[name] > 0) ?? "call";
   // A search for one truck must find it, wherever it is.
-  const location = filters.q ? "all" : filters.location;
-  const total = counts[location];
+  const everywhere = Boolean(filters.q);
+  const total = everywhere
+    ? counts.in + counts.coming + counts.call + counts.wait
+    : counts[location];
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(filters.page, pageCount);
 
@@ -149,7 +152,7 @@ export async function getTrucks(filters: TruckFilters) {
     })
     .from(trucks)
     .leftJoinLateral(lastCall, sql`true`)
-    .where(and(where, inLocation[location]))
+    .where(everywhere ? where : and(where, inLocation[location]))
     .orderBy(...orderBy, desc(trucks.createdAt), asc(trucks.id))
     .limit(PAGE_SIZE)
     .offset((page - 1) * PAGE_SIZE);
@@ -157,6 +160,7 @@ export async function getTrucks(filters: TruckFilters) {
   return {
     total,
     counts,
+    location,
     page,
     pageCount,
     trucks: rows.map((row) => ({

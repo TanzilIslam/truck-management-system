@@ -85,7 +85,8 @@ export const truckFiltersSchema = z.object({
   rating: param(z.coerce.number().int().min(1).max(5)),
   status: z.enum(["active", "inactive", "all"]).catch("active"),
   sort: z.enum(["call", "newest", "rating"]).catch("call"),
-  location: z.enum(LOCATION_FILTERS).catch("call"),
+  /** The first tab with trucks when not set. */
+  location: param(z.enum(LOCATION_FILTERS)),
   /** Set while choosing a truck for this chalan. */
   chalan: param(z.coerce.number().int().positive()),
   page: z.coerce.number().int().min(1).max(100_000).catch(1),
