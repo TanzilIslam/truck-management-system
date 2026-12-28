@@ -7,7 +7,7 @@ const LABELS: Record<LocationFilter, string> = {
   call: "Can call",
   near: "In Bhola",
   coming: "Coming",
-  away: "Away",
+  wait: "Not now",
   all: "All",
 };
 

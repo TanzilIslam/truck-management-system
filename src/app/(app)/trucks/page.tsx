@@ -50,9 +50,8 @@ export default async function TrucksPage({ searchParams }: PageProps<"/trucks">)
         <TruckList
           trucks={trucks}
           chalanId={filters.chalan}
-          otherSearches={savedSearches.filter(
-            (search) => searchKey(search) !== searchKey(filters),
-          )}
+          savedSearches={savedSearches}
+          currentKey={searchKey(filters)}
         />
       ) : (
         <EmptyList

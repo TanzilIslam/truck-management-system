@@ -9,19 +9,21 @@ import { TruckActions } from "@/components/trucks/truck-actions";
 import { formatSpecs, Rating, truckTitle } from "@/components/trucks/truck-summary";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { matchesSavedSearch, searchLabel, type SavedSearch } from "@/lib/truck-search";
+import { matchesSavedSearch, searchKey, searchLabel, type SavedSearch } from "@/lib/truck-search";
 import type { TruckListItem } from "@/server/trucks";
 
 export function TruckList({
   trucks,
   chalanId,
-  otherSearches,
+  savedSearches,
+  currentKey,
 }: {
   trucks: TruckListItem[];
   /** Set while choosing a truck for this chalan. */
   chalanId?: number;
-  /** Saved searches that are not selected now. */
-  otherSearches: SavedSearch[];
+  savedSearches: SavedSearch[];
+  /** The searchKey() of the search shown now. */
+  currentKey: string;
 }) {
   // Without overflow-anchor the page would scroll along with a truck that moves
   // in the list after a call.
@@ -29,7 +31,8 @@ export function TruckList({
     <ul className="divide-y rounded-xl border bg-card [overflow-anchor:none]">
       {trucks.map((truck) => {
         const title = truckTitle(truck);
-        const fits = otherSearches.filter((search) => matchesSavedSearch(search, truck));
+        const fits = savedSearches.filter((search) => matchesSavedSearch(search, truck));
+        const alsoFits = fits.filter((search) => searchKey(search) !== currentKey);
         return (
           <li
             key={truck.id}
@@ -53,8 +56,8 @@ export function TruckList({
               <div className="space-y-1">
                 {truck.truckNumber && <p>{truck.truckNumber}</p>}
                 <p className="text-muted-foreground">{formatSpecs(truck)}</p>
-                {fits.length > 0 && (
-                  <p className="font-medium">Also fits: {fits.map(searchLabel).join(", ")}</p>
+                {alsoFits.length > 0 && (
+                  <p className="font-medium">Also fits: {alsoFits.map(searchLabel).join(", ")}</p>
                 )}
               </div>
             </div>
@@ -64,7 +67,13 @@ export function TruckList({
             </div>
 
             <div className="flex items-center gap-1 max-md:col-span-2 max-md:*:first:flex-1">
-              <TruckActions truck={truck} callStatus={truck.callStatus} chalanId={chalanId} />
+              <TruckActions
+                truck={truck}
+                callStatus={truck.callStatus}
+                lastCall={truck.lastCall}
+                fits={fits.map(searchLabel)}
+                chalanId={chalanId}
+              />
               {/* On phones these are on the truck's own page. */}
               <div className="hidden md:flex">
                 <Button variant="ghost" size="icon" asChild>

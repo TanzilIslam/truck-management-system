@@ -19,7 +19,9 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/componen
 import { formatDestination } from "@/lib/chalan-text";
 import { formatDay } from "@/lib/dates";
 import { formatPlace } from "@/lib/place";
+import { matchesSavedSearch, searchLabel } from "@/lib/truck-search";
 import { getChalansOf } from "@/server/chalans";
+import { getSearchMemory } from "@/server/truck-search";
 import { getTruck, getTruckCalls } from "@/server/trucks";
 
 export const metadata: Metadata = { title: "Truck" };
@@ -40,9 +42,10 @@ function address(text: string | null, district: string | null, division: string 
 export default async function TruckPage({ params }: PageProps<"/trucks/[id]">) {
   const truck = await getTruck((await params).id);
   if (!truck) notFound();
-  const [{ calls, callStatus }, chalans] = await Promise.all([
+  const [{ calls, callStatus }, chalans, { savedSearches }] = await Promise.all([
     getTruckCalls(truck.id),
     getChalansOf({ truckId: truck.id }),
+    getSearchMemory(),
   ]);
   const title = truckTitle(truck);
 
@@ -58,7 +61,14 @@ export default async function TruckPage({ params }: PageProps<"/trucks/[id]">) {
           <p className="text-sm text-muted-foreground">{formatSpecs(truck)}</p>
         </div>
         <div className="max-md:order-last max-md:w-full">
-          <TruckActions truck={truck} callStatus={callStatus} />
+          <TruckActions
+            truck={truck}
+            callStatus={callStatus}
+            lastCall={calls[0] ?? null}
+            fits={savedSearches
+              .filter((search) => matchesSavedSearch(search, truck))
+              .map(searchLabel)}
+          />
         </div>
         <div className="flex items-center gap-1 pointer-coarse:gap-2">
           <Button variant="outline" asChild>

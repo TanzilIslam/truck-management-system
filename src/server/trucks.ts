@@ -16,9 +16,10 @@ import { z } from "zod";
 import { db } from "@/db";
 import { truckCalls, trucks } from "@/db/schema";
 import {
+  AWAY_DAYS,
   getCallStatus,
-  NEAR_DIVISION,
-  RECENT_CALL_DAYS,
+  HOME,
+  NEAR_DAYS,
   type CallStatus,
   type LocationFilter,
 } from "@/lib/call-status";
@@ -73,19 +74,21 @@ export async function getTrucks(filters: TruckFilters) {
 
   // The rules of getCallStatus() in SQL.
   const today = sql`(now() at time zone 'Asia/Dhaka')::date`;
+  const daysSinceCall = sql`(${today} - (${lastCall.calledAt} at time zone 'Asia/Dhaka')::date)`;
   const callStatus = sql<CallStatus>`case
     when ${lastCall.calledAt} is null then 'good'
-    when ${today} - ${lastCall.arrivesOn} <= ${RECENT_CALL_DAYS} then 'coming'
-    when ${today} - (${lastCall.calledAt} at time zone 'Asia/Dhaka')::date
-      > ${RECENT_CALL_DAYS} then 'good'
-    when ${lastCall.division} is null then 'unknown'
-    when ${lastCall.division} = ${NEAR_DIVISION} then 'near'
-    else 'skip' end`;
+    when ${today} - ${lastCall.arrivesOn} <= ${NEAR_DAYS} then 'coming'
+    when ${lastCall.district} = ${HOME.district}
+      then case when ${daysSinceCall} <= ${NEAR_DAYS} then 'near' else 'good' end
+    when ${lastCall.division} is null
+      then case when ${daysSinceCall} <= 0 then 'unknown' else 'good' end
+    when ${daysSinceCall} <= ${AWAY_DAYS} then 'skip'
+    else 'good' end`;
   const inLocation: Record<LocationFilter, SQL> = {
-    call: sql`${callStatus} <> 'skip'`,
+    call: sql`${callStatus} not in ('skip', 'unknown')`,
     near: sql`${callStatus} = 'near'`,
     coming: sql`${callStatus} = 'coming'`,
-    away: sql`${callStatus} = 'skip'`,
+    wait: sql`${callStatus} in ('skip', 'unknown')`,
     all: sql`true`,
   };
   const countIn = (location: LocationFilter) =>
@@ -96,7 +99,7 @@ export async function getTrucks(filters: TruckFilters) {
       call: countIn("call"),
       near: countIn("near"),
       coming: countIn("coming"),
-      away: countIn("away"),
+      wait: countIn("wait"),
       all: countIn("all"),
     })
     .from(trucks)

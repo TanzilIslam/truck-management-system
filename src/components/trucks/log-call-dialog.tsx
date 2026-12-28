@@ -1,11 +1,22 @@
 "use client";
 
-import { PhoneCallIcon } from "lucide-react";
+import { PhoneCallIcon, PhoneIcon } from "lucide-react";
 import { useRef, useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { CallButton } from "@/components/phone-link";
 import { PlaceFields } from "@/components/place-fields";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -18,7 +29,7 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { NEAR_DIVISION } from "@/lib/call-status";
+import { HOME } from "@/lib/call-status";
 import { dayFromNow, toDateTimeInput } from "@/lib/dates";
 import { DIVISIONS } from "@/lib/geo";
 import { writeCookie } from "@/lib/truck-search";
@@ -28,12 +39,8 @@ const NO_PLACE = { division: "", district: "" };
 
 /** Most drivers are in Bhola or name a division, so these take one tap. */
 const QUICK_PLACES = [
-  { label: "Bhola", division: NEAR_DIVISION, district: "Bhola" },
-  ...DIVISIONS.filter((division) => division !== NEAR_DIVISION).map((division) => ({
-    label: division,
-    division,
-    district: "",
-  })),
+  { label: HOME.district, ...HOME },
+  ...DIVISIONS.map((division) => ({ label: division, division, district: "" })),
 ];
 
 const QUICK_ARRIVALS = ["Today", "Tomorrow", "2 days", "3 days"];
@@ -46,11 +53,17 @@ export function LogCallDialog({
   truckId,
   driverName,
   phone,
+  fits,
+  warning,
   callFirst,
 }: {
   truckId: string;
   driverName: string | null;
   phone: string | null;
+  /** The saved searches that this truck fits. */
+  fits: string[];
+  /** Asks before calling, when a call would only disturb the driver. */
+  warning: string | null;
   /** Makes calling the main button. */
   callFirst: boolean;
 }) {
@@ -61,7 +74,7 @@ export function LogCallDialog({
     const now = Date.now();
     setCalledAt(now);
     // Android can close the browser during the call. UnfinishedCall reads this.
-    writeCookie("openCall", JSON.stringify({ truckId, driverName, calledAt: now }));
+    writeCookie("openCall", JSON.stringify({ truckId, driverName, fits, calledAt: now }));
   }
 
   function close() {
@@ -74,11 +87,34 @@ export function LogCallDialog({
       open={calledAt !== null}
       onOpenChange={(open) => (open ? setCalledAt(Date.now()) : close())}
     >
-      <CallButton
-        phone={phone}
-        variant={callFirst ? "default" : "outline"}
-        onClick={onCall}
-      />
+      {warning && phone ? (
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button variant="outline" className="md:hidden">
+              <PhoneIcon />
+              Call
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Call {driverName ?? "this driver"} again?</AlertDialogTitle>
+              <AlertDialogDescription>{warning}</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel variant="default">Don&apos;t call</AlertDialogCancel>
+              <AlertDialogAction asChild>
+                <CallButton phone={phone} variant="outline" onClick={onCall} />
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      ) : (
+        <CallButton
+          phone={phone}
+          variant={callFirst ? "default" : "outline"}
+          onClick={onCall}
+        />
+      )}
       <DialogTrigger asChild>
         <Button ref={logButton} variant="outline">
           <PhoneCallIcon />
@@ -89,6 +125,7 @@ export function LogCallDialog({
         <LogCallForm
           truckId={truckId}
           driverName={driverName}
+          fits={fits}
           calledAt={calledAt}
           onDone={close}
           onCloseAutoFocus={(event) => {
@@ -106,12 +143,14 @@ export function LogCallDialog({
 export function LogCallForm({
   truckId,
   driverName,
+  fits,
   calledAt,
   onDone,
   onCloseAutoFocus,
 }: {
   truckId: string;
   driverName: string | null;
+  fits: string[];
   calledAt: number;
   onDone: () => void;
   onCloseAutoFocus?: (event: Event) => void;
@@ -121,12 +160,12 @@ export function LogCallForm({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const isNear = place.division === NEAR_DIVISION;
+  const isHome = place.district === HOME.district;
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    const isHidden = place.division !== "" && !isNear && arrivesOn === "";
+    const isHidden = !isHome && arrivesOn === "";
     startTransition(async () => {
       try {
         const result = await logCall(truckId, formData);
@@ -152,13 +191,19 @@ export function LogCallForm({
           Where is {driverName ?? "the driver"} now? Leave it empty if they did not say.
         </DialogDescription>
       </DialogHeader>
+      {fits.length > 0 && (
+        <div className="rounded-lg bg-muted px-3 py-2 text-sm">
+          <p className="text-muted-foreground">Orders to ask about</p>
+          <p className="font-medium">{fits.join(", ")}</p>
+        </div>
+      )}
       <form onSubmit={onSubmit}>
         <FieldGroup>
-          <div role="group" aria-label="Quick location" className="grid grid-cols-4 gap-2">
+          <div role="group" aria-label="Quick location" className="grid grid-cols-3 gap-2">
             {QUICK_PLACES.map(({ label, ...quick }) => {
               const selected =
                 place.division === quick.division &&
-                (quick.district === "" || place.district === quick.district);
+                (quick.district === HOME.district) === isHome;
               return (
                 <Button
                   key={label}
@@ -182,7 +227,7 @@ export function LogCallForm({
               onChange={setPlace}
             />
           </div>
-          {!isNear && (
+          {!isHome && (
             <Field>
               <FieldLabel htmlFor="arrivesOn">Coming to Bhola</FieldLabel>
               <div role="group" aria-label="Quick arrival" className="grid grid-cols-4 gap-2">

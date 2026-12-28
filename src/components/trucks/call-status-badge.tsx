@@ -2,7 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import type { CallStatus } from "@/lib/call-status";
 import { daysUntil, formatDayShort } from "@/lib/dates";
 
-type Call = { district: string | null; arrivesOn: string | null };
+type Call = { arrivesOn: string | null };
 
 const STYLES: Record<CallStatus, string> = {
   near: "bg-green-100 text-green-800",
@@ -23,7 +23,7 @@ function arrivalLabel(day: string) {
 function label(status: CallStatus, call: Call | null) {
   switch (status) {
     case "near":
-      return call?.district === "Bhola" ? "In Bhola" : "Near Bhola";
+      return "In Bhola";
     case "coming":
       return call?.arrivesOn ? arrivalLabel(call.arrivesOn) : "Coming";
     case "good":

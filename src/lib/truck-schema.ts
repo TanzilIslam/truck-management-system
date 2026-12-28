@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { LOCATION_FILTERS, NEAR_DIVISION } from "@/lib/call-status";
+import { HOME, LOCATION_FILTERS } from "@/lib/call-status";
 import { daysUntil, fromDateTimeInput } from "@/lib/dates";
 import { emptyToNull, optionalDivision, optionalText } from "@/lib/form-schema";
 import { DIVISIONS } from "@/lib/geo";
@@ -64,7 +64,7 @@ export const callSchema = callFields
   // A driver who is already here has no arrival date.
   .transform((call) => ({
     ...call,
-    arrivesOn: call.division === NEAR_DIVISION ? null : call.arrivesOn,
+    arrivesOn: call.district === HOME.district ? null : call.arrivesOn,
   }))
   .refine((call) => !call.arrivesOn || daysUntil(call.arrivesOn, call.calledAt) >= 0, {
     message: "The arrival can't be before the call",
