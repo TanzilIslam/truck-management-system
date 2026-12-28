@@ -11,7 +11,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getCallTarget } from "@/lib/call-target";
 import { matchesSavedSearch, searchKey, searchLabel, type SavedSearch } from "@/lib/truck-search";
-import { cn } from "@/lib/utils";
 import type { TruckListItem } from "@/server/trucks";
 
 export function TruckList({
@@ -69,22 +68,11 @@ export function TruckList({
               </div>
             </div>
 
-            <div
-              className={cn(
-                "max-w-36 max-md:text-right md:max-w-none",
-                !chalanId && "max-md:row-span-2",
-              )}
-            >
+            <div className="max-w-36 max-md:row-span-2 max-md:text-right md:max-w-none">
               <LastCall call={truck.lastCall} status={truck.callStatus} />
             </div>
 
-            <div
-              className={cn(
-                "flex items-center gap-1 max-md:self-end",
-                // "Use truck" is wider than the icons.
-                chalanId && "max-md:col-span-2",
-              )}
-            >
+            <div className="flex items-center gap-1 max-md:self-end">
               <TruckActions
                 truck={truck}
                 target={target}

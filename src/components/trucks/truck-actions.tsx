@@ -1,4 +1,4 @@
-import { BanknoteIcon, FilePlusIcon } from "lucide-react";
+import { BanknoteIcon } from "lucide-react";
 import Link from "next/link";
 
 import { CallButtons } from "@/components/trucks/call-log";
@@ -24,6 +24,8 @@ export function TruckActions({
   /** For lists, where the same buttons repeat for every truck. */
   iconOnly?: boolean;
 }) {
+  const chalanLabel = chalanId ? `Use for chalan #${chalanId}` : "Chalan";
+
   return (
     <div
       className={cn(
@@ -34,29 +36,26 @@ export function TruckActions({
       <CallButtons
         phone={truck.driverPhoneNumber ?? truck.ownerPhoneNumber}
         target={target}
-        callFirst={!target.warning && !chalanId}
+        callFirst={!target.warning}
         iconOnly={iconOnly}
       />
-      {chalanId ? (
-        <Button asChild>
-          <Link href={`/chalans/${chalanId}/edit?truck=${truck.id}`}>
-            <FilePlusIcon />
-            Use truck
-          </Link>
-        </Button>
-      ) : (
-        <Button
-          variant={iconOnly ? "ghost" : "outline"}
-          size={iconOnly ? "icon" : "default"}
-          title={iconOnly ? "Chalan" : undefined}
-          asChild
+      <Button
+        variant={iconOnly ? "ghost" : "outline"}
+        size={iconOnly ? "icon" : "default"}
+        title={iconOnly ? chalanLabel : undefined}
+        asChild
+      >
+        <Link
+          href={
+            chalanId
+              ? `/chalans/${chalanId}/edit?truck=${truck.id}`
+              : `/chalans/new?truck=${truck.id}`
+          }
         >
-          <Link href={`/chalans/new?truck=${truck.id}`}>
-            <BanknoteIcon />
-            <span className={iconOnly ? "sr-only" : undefined}>Chalan</span>
-          </Link>
-        </Button>
-      )}
+          <BanknoteIcon />
+          <span className={iconOnly ? "sr-only" : undefined}>{chalanLabel}</span>
+        </Link>
+      </Button>
     </div>
   );
 }
