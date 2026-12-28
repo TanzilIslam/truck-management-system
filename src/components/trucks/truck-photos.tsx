@@ -7,7 +7,6 @@ import { toast } from "sonner";
 
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { shrinkPhoto } from "@/lib/shrink-photo";
 import { addTruckFile, removeTruckFile, type TruckFileKind } from "@/server/truck-actions";
 
@@ -48,67 +47,62 @@ export function TruckPhotos({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        <CardAction>
-          <input
-            ref={input}
-            type="file"
-            accept="image/*"
-            multiple
-            hidden
-            aria-label={`Add to ${title}`}
-            onChange={onChange}
-          />
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={pending}
-            onClick={() => input.current?.click()}
-          >
-            <ImagePlusIcon />
-            {pending ? "Uploading…" : "Add photos"}
-          </Button>
-        </CardAction>
-      </CardHeader>
-      <CardContent>
-        {pathnames.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No photos yet.</p>
-        ) : (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {pathnames.map((pathname, i) => (
-              <li key={pathname} className="relative aspect-square overflow-hidden rounded-lg border bg-muted">
-                <a href={`/api/files/${pathname}`} target="_blank" rel="noreferrer">
-                  {/* The image optimizer has no login session, so it can't load private files. */}
-                  <Image
-                    src={`/api/files/${pathname}`}
-                    alt={`${title} ${i + 1}`}
-                    fill
-                    unoptimized
-                    className="object-cover"
-                  />
-                </a>
-                <ConfirmDelete
-                  title="Delete this photo?"
-                  description="This can't be undone."
-                  onConfirm={() => removeTruckFile(truckId, kind, pathname)}
-                  trigger={
-                    <Button
-                      variant="secondary"
-                      size="icon-sm"
-                      className="absolute top-1.5 right-1.5"
-                      aria-label={`Delete ${title} ${i + 1}`}
-                    >
-                      <Trash2Icon />
-                    </Button>
-                  }
+    <section className="space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-base font-medium">{title}</h2>
+        <input
+          ref={input}
+          type="file"
+          accept="image/*"
+          multiple
+          hidden
+          aria-label={`Add to ${title}`}
+          onChange={onChange}
+        />
+        <Button
+          variant="outline"
+          size="sm"
+          aria-label={pending ? undefined : `Add ${title.toLowerCase()}`}
+          disabled={pending}
+          onClick={() => input.current?.click()}
+        >
+          <ImagePlusIcon />
+          {pending ? "Uploading…" : "Add"}
+        </Button>
+      </div>
+      {pathnames.length > 0 && (
+        <ul className="grid grid-cols-3 gap-2 md:grid-cols-6">
+          {pathnames.map((pathname, i) => (
+            <li key={pathname} className="relative aspect-square overflow-hidden rounded-lg border bg-muted">
+              <a href={`/api/files/${pathname}`} target="_blank" rel="noreferrer">
+                {/* The image optimizer has no login session, so it can't load private files. */}
+                <Image
+                  src={`/api/files/${pathname}`}
+                  alt={`${title} ${i + 1}`}
+                  fill
+                  unoptimized
+                  className="object-cover"
                 />
-              </li>
-            ))}
-          </ul>
-        )}
-      </CardContent>
-    </Card>
+              </a>
+              <ConfirmDelete
+                title="Delete this photo?"
+                description="This can't be undone."
+                onConfirm={() => removeTruckFile(truckId, kind, pathname)}
+                trigger={
+                  <Button
+                    variant="secondary"
+                    size="icon-sm"
+                    className="absolute top-1 right-1"
+                    aria-label={`Delete ${title} ${i + 1}`}
+                  >
+                    <Trash2Icon />
+                  </Button>
+                }
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

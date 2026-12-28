@@ -36,6 +36,12 @@ export function formatDateTimeShort(date: Date) {
   return formatDateTime(date).replace(/ \d{4}/, "");
 }
 
+/** With the year only when it is not this year. */
+export function formatCallTime(date: Date) {
+  const year = (d: Date) => toDateTimeInput(d).slice(0, 4);
+  return year(date) === year(new Date()) ? formatDateTimeShort(date) : formatDateTime(date);
+}
+
 export function formatDaysAgo(date: Date) {
   const days = daysAgo(date);
   if (days === 0) return "Today";
