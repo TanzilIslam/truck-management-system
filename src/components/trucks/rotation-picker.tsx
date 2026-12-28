@@ -4,7 +4,7 @@ import { FieldLegend, FieldSet } from "@/components/ui/field";
 import { DIVISIONS } from "@/lib/geo";
 import { cn } from "@/lib/utils";
 
-/** The divisions a truck goes to. These are checkboxes that look like buttons. */
+/** The divisions a truck goes to. Checkboxes that look like ChoiceButton. */
 export function RotationPicker({ defaultValue = [] }: { defaultValue?: readonly string[] }) {
   return (
     // A fieldset is as wide as its content unless told otherwise.
@@ -16,7 +16,7 @@ export function RotationPicker({ defaultValue = [] }: { defaultValue?: readonly 
             key={division}
             className={cn(
               buttonVariants({ variant: "outline", size: "sm" }),
-              "relative cursor-pointer px-2 has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-checked:hover:bg-primary/90 has-focus-visible:border-ring has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
+              "relative cursor-pointer px-2 has-checked:border-primary has-checked:inset-ring has-checked:inset-ring-primary has-focus-visible:border-ring has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
             )}
           >
             <input

@@ -1,7 +1,7 @@
 "use client";
 
+import { ChoiceButton } from "@/components/choice-button";
 import { SwipeRow } from "@/components/swipe-row";
-import { Button } from "@/components/ui/button";
 import { FieldTitle } from "@/components/ui/field";
 import { HOME } from "@/lib/call-status";
 import { DIVISIONS, districtsOf } from "@/lib/geo";
@@ -22,17 +22,14 @@ function ChoiceRow({
   return (
     <SwipeRow label={label}>
       {options.map((option) => (
-        <Button
+        <ChoiceButton
           key={option}
-          type="button"
-          size="sm"
           className="px-2"
-          variant={value === option ? "default" : "outline"}
-          aria-pressed={value === option}
+          selected={value === option}
           onClick={() => onChange(value === option ? "" : option)}
         >
           {option}
-        </Button>
+        </ChoiceButton>
       ))}
     </SwipeRow>
   );

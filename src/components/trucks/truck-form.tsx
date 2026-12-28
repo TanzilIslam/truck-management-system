@@ -69,7 +69,7 @@ function PersonFields({
       <div className="grid grid-cols-2 gap-x-4 max-md:gap-x-3">
         <TextField
           name={`${prefix}Name`}
-          label="Name"
+          label={prefix === "driver" ? "Driver name" : "Owner name"}
           errors={errors}
           value={value.name}
           onChange={(e) => onChange({ ...value, name: e.target.value })}
@@ -152,9 +152,6 @@ export function TruckForm({ truck }: { truck?: Truck }) {
   return (
     <form onSubmit={onSubmit} className="space-y-6 max-md:space-y-3">
       <Card>
-        <CardHeader>
-          <CardTitle>Driver</CardTitle>
-        </CardHeader>
         <CardContent>
           <PersonFields prefix="driver" value={driver} onChange={setDriver} errors={errors} />
         </CardContent>
@@ -190,9 +187,6 @@ export function TruckForm({ truck }: { truck?: Truck }) {
       </Card>
 
       <Card>
-        <CardHeader>
-          <CardTitle>Truck</CardTitle>
-        </CardHeader>
         <CardContent>
           <FieldGroup>
             <TextField name="truckNumber" label="Truck number" errors={errors} defaultValue={truck?.truckNumber ?? ""} />

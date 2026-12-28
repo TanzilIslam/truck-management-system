@@ -2,8 +2,8 @@
 
 import { useState, type ComponentProps } from "react";
 
+import { ChoiceButton } from "@/components/choice-button";
 import { SwipeRow } from "@/components/swipe-row";
-import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldTitle } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
@@ -34,17 +34,14 @@ export function QuickPick({
   const showInput = other && selected === OTHER;
 
   const buttons = [...options, ...(other ? [OTHER] : [])].map((option) => (
-    <Button
+    <ChoiceButton
       key={option}
-      type="button"
-      size="sm"
       className={swipe ? "min-w-9 px-2" : "flex-auto px-1"}
-      variant={selected === option ? "default" : "outline"}
-      aria-pressed={selected === option}
+      selected={selected === option}
       onClick={() => setSelected(selected === option ? "" : option)}
     >
       {option}
-    </Button>
+    </ChoiceButton>
   ));
 
   return (

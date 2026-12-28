@@ -3,6 +3,7 @@
 import { CalendarIcon, XIcon } from "lucide-react";
 import { useRef, useState } from "react";
 
+import { ChoiceButton } from "@/components/choice-button";
 import { Button } from "@/components/ui/button";
 import { dayFromNow, formatDay } from "@/lib/dates";
 
@@ -51,16 +52,15 @@ export function ArrivalPicker({
       />
       {fromCalendar ? (
         <div className="flex gap-2">
-          <Button
-            type="button"
-            size="sm"
+          <ChoiceButton
+            selected
             className="flex-1"
             aria-label={`${formatDay(value)}, change date`}
             onClick={openCalendar}
           >
             <CalendarIcon />
             {formatDay(value)}
-          </Button>
+          </ChoiceButton>
           <Button
             type="button"
             variant="outline"
@@ -77,18 +77,15 @@ export function ArrivalPicker({
             const day = dayFromNow(days);
             const selected = value === day;
             return (
-              <Button
+              <ChoiceButton
                 key={text}
-                type="button"
-                size="sm"
+                selected={selected}
                 className="flex-1 px-1"
-                variant={selected ? "default" : "outline"}
                 aria-label={label}
-                aria-pressed={selected}
                 onClick={() => onChange(selected ? "" : day)}
               >
                 {text}
-              </Button>
+              </ChoiceButton>
             );
           })}
           <Button
