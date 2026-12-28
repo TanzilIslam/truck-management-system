@@ -69,6 +69,11 @@ export function formatDayShort(day: string) {
   return formatDay(day).replace(/ \d{4}$/, "");
 }
 
+/** With the year only when it is not this year. */
+export function formatDayInList(day: string) {
+  return day.slice(0, 4) === today().slice(0, 4) ? formatDayShort(day) : formatDay(day);
+}
+
 /** Calendar days from now until a day like "2026-01-31". Negative in the past. */
 export function daysUntil(day: string, now = new Date()) {
   return dhakaDay(fromDateTimeInput(`${day}T00:00`)) - dhakaDay(now);

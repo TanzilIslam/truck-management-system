@@ -22,12 +22,15 @@ export default async function ChalansPage({ searchParams }: PageProps<"/chalans"
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Chalans" count={total}>
-        <Button size="lg" asChild>
-          <Link href="/chalans/new">Add chalan</Link>
-        </Button>
-      </PageHeader>
-      <ChalanFilterBar filters={filters} />
+      {/* On phones the status buttons show the count, and the add button is beside them. */}
+      <div className="max-md:sr-only">
+        <PageHeader title="Chalans" count={total}>
+          <Button size="lg" className="max-md:hidden" asChild>
+            <Link href="/chalans/new">Add chalan</Link>
+          </Button>
+        </PageHeader>
+      </div>
+      <ChalanFilterBar filters={filters} total={total} />
       {rows.length > 0 ? <ChalanList rows={rows} /> : <EmptyList title="No chalans found" />}
       <Pagination pathname="/chalans" query={query} page={page} pageCount={pageCount} />
     </div>

@@ -11,11 +11,13 @@ import { cn } from "@/lib/utils";
 export function SwipeRow({
   label,
   showLabel,
+  className,
   children,
 }: {
   label: string;
   /** Puts the label in front, for buttons that don't explain themselves. */
   showLabel?: boolean;
+  className?: string;
   children: ReactNode;
 }) {
   const row = useRef<HTMLDivElement>(null);
@@ -46,6 +48,7 @@ export function SwipeRow({
           "relative -my-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto py-1 [scrollbar-width:none] max-md:-mr-3 max-md:pr-3 max-md:in-data-[slot=dialog-content]:-mr-4 max-md:in-data-[slot=dialog-content]:pr-4 md:flex-wrap",
           !showLabel &&
             "max-md:-ml-3 max-md:pl-3 max-md:in-data-[slot=dialog-content]:-ml-4 max-md:in-data-[slot=dialog-content]:pl-4",
+          className,
         )}
       >
         {children}

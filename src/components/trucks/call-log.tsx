@@ -131,6 +131,19 @@ export function TruckPhone({ phone, target }: { phone: string | null; target: Ca
   return <PhoneLink phone={phone} onClick={(event, number) => onCall(event, target, number)} />;
 }
 
+/** Only the call button, for lists on phones. */
+export function TruckCallButton({ phone, target }: { phone: string | null; target: CallTarget }) {
+  const { onCall } = useCallLog();
+  return (
+    <CallButton
+      phone={phone}
+      variant="ghost"
+      iconOnly
+      onClick={(event, number) => onCall(event, target, number)}
+    />
+  );
+}
+
 /** The call and log buttons of a truck. */
 export function CallButtons({
   phone,

@@ -1,18 +1,29 @@
 "use client";
 
+import { PlusIcon } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useOptimistic, useTransition, type ReactNode } from "react";
+import { useId, useOptimistic, useTransition } from "react";
 
+import { BorderLabel } from "@/components/border-label";
+import { ChoiceButton } from "@/components/choice-button";
 import { FilterBar } from "@/components/filter-bar";
-import { Field, FieldLabel } from "@/components/ui/field";
+import { SwipeRow } from "@/components/swipe-row";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import type { ChalanFilters } from "@/lib/chalan-schema";
 import { CHALAN_STATUSES } from "@/lib/options";
 
 type Values = Omit<ChalanFilters, "page">;
 
 const EMPTY: Values = { from: null, to: null, status: "all" };
+
+const STATUSES: [value: Values["status"], label: string][] = [
+  ["all", "All"],
+  ...CHALAN_STATUSES.map((status): [Values["status"], string] => [status, status]),
+  ["none", "No status"],
+  ["draft", "Draft"],
+];
 
 function toUrl({ from, to, status }: Values) {
   const params = new URLSearchParams();
@@ -23,23 +34,36 @@ function toUrl({ from, to, status }: Values) {
   return query ? `/chalans?${query}` : "/chalans";
 }
 
-function FilterField({
+function DateField({
   label,
-  children,
+  value,
+  min,
+  max,
+  onChange,
 }: {
   label: string;
-  children: (id: string) => ReactNode;
+  value: string | null;
+  min?: string | null;
+  max?: string | null;
+  onChange: (value: string | null) => void;
 }) {
   const id = useId();
   return (
-    <Field>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      {children(id)}
-    </Field>
+    <div className="relative">
+      <Input
+        id={id}
+        type="date"
+        value={value ?? ""}
+        min={min ?? undefined}
+        max={max ?? undefined}
+        onChange={(e) => onChange(e.target.value || null)}
+      />
+      <BorderLabel htmlFor={id}>{label}</BorderLabel>
+    </div>
   );
 }
 
-export function ChalanFilterBar({ filters }: { filters: Values }) {
+export function ChalanFilterBar({ filters, total }: { filters: Values; total: number }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [values, setValues] = useOptimistic(filters);
@@ -54,50 +78,54 @@ export function ChalanFilterBar({ filters }: { filters: Values }) {
   return (
     <FilterBar
       pending={pending}
-      activeCount={[values.from, values.to, values.status !== "all"].filter(Boolean).length}
+      // The status is always in view, so only the dates are counted.
+      activeCount={[values.from, values.to].filter(Boolean).length}
       onClear={() => apply(EMPTY)}
+      search={
+        <SwipeRow
+          label="Status"
+          className="max-md:-ml-4 max-md:mr-0 max-md:pr-0 max-md:pl-4"
+        >
+          {STATUSES.map(([value, label]) => {
+            const selected = values.status === value;
+            return (
+              <ChoiceButton
+                key={value}
+                className="px-2 pointer-coarse:h-9"
+                selected={selected}
+                onClick={() => apply({ ...values, status: value })}
+              >
+                {label}
+                {selected && !pending && (
+                  <span className="font-normal tabular-nums text-muted-foreground">
+                    {total.toLocaleString("en")}
+                  </span>
+                )}
+              </ChoiceButton>
+            );
+          })}
+        </SwipeRow>
+      }
+      action={
+        <Button size="icon" className="md:hidden" asChild>
+          <Link href="/chalans/new" aria-label="Add chalan">
+            <PlusIcon />
+          </Link>
+        </Button>
+      }
     >
-      <FilterField label="From">
-        {(id) => (
-          <Input
-            id={id}
-            type="date"
-            value={values.from ?? ""}
-            max={values.to ?? undefined}
-            onChange={(e) => apply({ ...values, from: e.target.value || null })}
-          />
-        )}
-      </FilterField>
-      <FilterField label="To">
-        {(id) => (
-          <Input
-            id={id}
-            type="date"
-            value={values.to ?? ""}
-            min={values.from ?? undefined}
-            onChange={(e) => apply({ ...values, to: e.target.value || null })}
-          />
-        )}
-      </FilterField>
-      <FilterField label="Status">
-        {(id) => (
-          <NativeSelect
-            id={id}
-            className="w-full"
-            value={values.status}
-            onChange={(e) =>
-              apply({ ...values, status: e.target.value as Values["status"] })
-            }
-          >
-            <NativeSelectOption value="all">All</NativeSelectOption>
-            {CHALAN_STATUSES.map((status) => (
-              <NativeSelectOption key={status}>{status}</NativeSelectOption>
-            ))}
-            <NativeSelectOption value="none">No status</NativeSelectOption>
-            <NativeSelectOption value="draft">Drafts</NativeSelectOption>
-          </NativeSelect>
-        )}
-      </FilterField>
+      <DateField
+        label="From"
+        value={values.from}
+        max={values.to}
+        onChange={(from) => apply({ ...values, from })}
+      />
+      <DateField
+        label="To"
+        value={values.to}
+        min={values.from}
+        onChange={(to) => apply({ ...values, to })}
+      />
     </FilterBar>
   );
 }
