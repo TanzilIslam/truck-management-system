@@ -3,7 +3,6 @@
 import { useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
 
-import { PhoneLink } from "@/components/phone-link";
 import { ArrivalPicker } from "@/components/trucks/arrival-picker";
 import { CallTimePicker } from "@/components/trucks/call-time-picker";
 import { NotePicker } from "@/components/trucks/note-picker";
@@ -23,7 +22,6 @@ import {
 } from "@/components/ui/native-select";
 import { HOME, LOCATION_LABELS } from "@/lib/call-status";
 import { DIVISIONS, districtsOf } from "@/lib/geo";
-import { splitPhones } from "@/lib/phone";
 import { logCall } from "@/server/truck-actions";
 
 const NO_PLACE = { division: "", district: "" };
@@ -32,14 +30,12 @@ const NO_PLACE = { division: "", district: "" };
 export function LogCallForm({
   truckId,
   driverName,
-  phone,
   calledAt,
   onDone,
   onCloseAutoFocus,
 }: {
   truckId: string;
   driverName: string | null;
-  phone: string | null;
   calledAt: number;
   onDone: () => void;
   onCloseAutoFocus: (event: Event) => void;
@@ -49,8 +45,6 @@ export function LogCallForm({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  // The one that was called. When there are more, the first.
-  const [number] = splitPhones(phone);
   const isHome = place.district === HOME.district;
 
   /** The district decides the division. */
@@ -81,14 +75,7 @@ export function LogCallForm({
   return (
     <DialogContent aria-describedby={undefined} onCloseAutoFocus={onCloseAutoFocus}>
       <DialogHeader>
-        <div className="flex items-center gap-3 pr-10">
-          <DialogTitle className="min-w-0 break-words">{driverName ?? "Driver"}</DialogTitle>
-          {number && (
-            <div className="shrink-0 text-sm">
-              <PhoneLink phone={number} />
-            </div>
-          )}
-        </div>
+        <DialogTitle className="pr-10 break-words">{driverName ?? "Driver"}</DialogTitle>
       </DialogHeader>
       <form onSubmit={onSubmit}>
         <FieldGroup>
