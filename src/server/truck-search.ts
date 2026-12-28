@@ -26,7 +26,7 @@ export async function getSearchMemory() {
 const openCallSchema = z.object({
   truckId: z.uuid(),
   driverName: z.string().nullable(),
-  fits: z.array(z.string()).default([]),
+  phone: z.string().nullable().default(null),
   calledAt: z.number(),
 });
 export type OpenCall = z.infer<typeof openCallSchema>;

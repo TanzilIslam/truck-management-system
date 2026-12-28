@@ -32,7 +32,7 @@ export function TruckList({
     <ul className="divide-y rounded-xl border bg-card [overflow-anchor:none]">
       {trucks.map((truck) => {
         const title = truckTitle(truck);
-        const target = getCallTarget(truck, truck.callStatus, truck.lastCall, savedSearches);
+        const target = getCallTarget(truck, truck.callStatus, truck.lastCall);
         const alsoFits = savedSearches.filter(
           (search) => searchKey(search) !== currentKey && matchesSavedSearch(search, truck),
         );

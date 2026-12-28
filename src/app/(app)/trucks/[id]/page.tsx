@@ -21,7 +21,6 @@ import { getCallTarget } from "@/lib/call-target";
 import { formatDay } from "@/lib/dates";
 import { formatPlace } from "@/lib/place";
 import { getChalansOf } from "@/server/chalans";
-import { getSearchMemory } from "@/server/truck-search";
 import { getTruck, getTruckCalls } from "@/server/trucks";
 
 export const metadata: Metadata = { title: "Truck" };
@@ -42,13 +41,12 @@ function address(text: string | null, district: string | null, division: string 
 export default async function TruckPage({ params }: PageProps<"/trucks/[id]">) {
   const truck = await getTruck((await params).id);
   if (!truck) notFound();
-  const [{ calls, callStatus }, chalans, { savedSearches }] = await Promise.all([
+  const [{ calls, callStatus }, chalans] = await Promise.all([
     getTruckCalls(truck.id),
     getChalansOf({ truckId: truck.id }),
-    getSearchMemory(),
   ]);
   const title = truckTitle(truck);
-  const target = getCallTarget(truck, callStatus, calls[0] ?? null, savedSearches);
+  const target = getCallTarget(truck, callStatus, calls[0] ?? null);
 
   return (
     <div className="mx-auto max-w-5xl space-y-4">

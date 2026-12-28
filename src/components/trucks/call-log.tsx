@@ -32,7 +32,7 @@ import type { OpenCall } from "@/server/truck-search";
 type CallLog = {
   /** For links that open the phone app. */
   onCall: (event: MouseEvent<HTMLElement>, target: CallTarget, phone: string) => void;
-  onLog: (event: MouseEvent<HTMLElement>, target: CallTarget) => void;
+  onLog: (event: MouseEvent<HTMLElement>, target: CallTarget, phone: string | null) => void;
 };
 
 const CallLogContext = createContext<CallLog | null>(null);
@@ -59,8 +59,8 @@ export function CallLogProvider({
   const [question, setQuestion] = useState<{ target: CallTarget; phone: string } | null>(null);
   const opener = useRef<HTMLElement>(null);
 
-  function startCall({ truckId, driverName, fits }: CallTarget) {
-    const next = { truckId, driverName, fits, calledAt: Date.now() };
+  function startCall({ truckId, driverName }: CallTarget, phone: string) {
+    const next = { truckId, driverName, phone, calledAt: Date.now() };
     setCall(next);
     // Android can close the browser during the call. It is asked again then.
     writeCookie("openCall", JSON.stringify(next));
@@ -78,12 +78,12 @@ export function CallLogProvider({
         event.preventDefault();
         setQuestion({ target, phone });
       } else {
-        startCall(target);
+        startCall(target, phone);
       }
     },
-    onLog(event, { truckId, driverName, fits }) {
+    onLog(event, { truckId, driverName }, phone) {
       opener.current = event.currentTarget;
-      setCall({ truckId, driverName, fits, calledAt: Date.now() });
+      setCall({ truckId, driverName, phone, calledAt: Date.now() });
     },
   }));
 
@@ -109,7 +109,7 @@ export function CallLogProvider({
             <AlertDialogFooter>
               <AlertDialogCancel variant="default">Don&apos;t call</AlertDialogCancel>
               <AlertDialogAction variant="outline" asChild>
-                <a href={telUrl(question.phone)} onClick={() => startCall(question.target)}>
+                <a href={telUrl(question.phone)} onClick={() => startCall(question.target, question.phone)}>
                   Call
                 </a>
               </AlertDialogAction>
@@ -150,7 +150,7 @@ export function CallButtons({
         variant={callFirst ? "default" : "outline"}
         onClick={(event, number) => onCall(event, target, number)}
       />
-      <Button variant="outline" onClick={(event) => onLog(event, target)}>
+      <Button variant="outline" onClick={(event) => onLog(event, target, phone)}>
         <PhoneCallIcon />
         Log call
       </Button>

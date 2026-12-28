@@ -1,7 +1,6 @@
 import { shouldWait, type CallStatus } from "@/lib/call-status";
 import { formatDay, formatDaysAgo } from "@/lib/dates";
 import { formatPlace } from "@/lib/place";
-import { matchesSavedSearch, searchLabel, type SavedSearch } from "@/lib/truck-search";
 
 type LastCall = {
   calledAt: Date;
@@ -16,8 +15,6 @@ type LastCall = {
 export type CallTarget = {
   truckId: string;
   driverName: string | null;
-  /** The saved searches that the truck fits, to ask about in one call. */
-  fits: string[];
   /** Asked before calling, when a call would only disturb the driver. */
   warning: string | null;
 };
@@ -36,17 +33,13 @@ function describeCall(call: LastCall) {
 }
 
 export function getCallTarget(
-  truck: { id: string; driverName: string | null } & Parameters<typeof matchesSavedSearch>[1],
+  truck: { id: string; driverName: string | null },
   callStatus: CallStatus,
   lastCall: LastCall | null,
-  savedSearches: SavedSearch[],
 ): CallTarget {
   return {
     truckId: truck.id,
     driverName: truck.driverName,
-    fits: savedSearches
-      .filter((search) => matchesSavedSearch(search, truck))
-      .map(searchLabel),
     warning: lastCall && shouldWait(callStatus, lastCall) ? describeCall(lastCall) : null,
   };
 }

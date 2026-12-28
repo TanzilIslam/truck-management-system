@@ -3,29 +3,27 @@
 import { useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
 
-import { PlaceFields } from "@/components/place-fields";
+import { PhoneLink } from "@/components/phone-link";
 import { Button } from "@/components/ui/button";
 import {
   DialogContent,
-  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import {
+  NativeSelect,
+  NativeSelectOptGroup,
+  NativeSelectOption,
+} from "@/components/ui/native-select";
 import { HOME, LOCATION_LABELS } from "@/lib/call-status";
 import { dayFromNow, toDateTimeInput } from "@/lib/dates";
-import { DIVISIONS } from "@/lib/geo";
+import { DIVISIONS, districtsOf } from "@/lib/geo";
 import { logCall } from "@/server/truck-actions";
 
 const NO_PLACE = { division: "", district: "" };
-
-/** Most drivers are in Bhola or name a division, so these take one tap. */
-const QUICK_PLACES = [
-  { label: HOME.district, ...HOME },
-  ...DIVISIONS.map((division) => ({ label: division, division, district: "" })),
-];
 
 const QUICK_ARRIVALS = ["Today", "Tomorrow", "2 days", "3 days"];
 
@@ -33,14 +31,14 @@ const QUICK_ARRIVALS = ["Today", "Tomorrow", "2 days", "3 days"];
 export function LogCallForm({
   truckId,
   driverName,
-  fits,
+  phone,
   calledAt,
   onDone,
   onCloseAutoFocus,
 }: {
   truckId: string;
   driverName: string | null;
-  fits: string[];
+  phone: string | null;
   calledAt: number;
   onDone: () => void;
   onCloseAutoFocus: (event: Event) => void;
@@ -51,6 +49,12 @@ export function LogCallForm({
   const [pending, startTransition] = useTransition();
 
   const isHome = place.district === HOME.district;
+
+  /** The district decides the division. */
+  function onDistrictChange(district: string) {
+    const division = DIVISIONS.find((name) => districtsOf(name).includes(district));
+    setPlace({ district, division: division ?? "" });
+  }
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -72,48 +76,60 @@ export function LogCallForm({
   }
 
   return (
-    <DialogContent onCloseAutoFocus={onCloseAutoFocus}>
+    <DialogContent aria-describedby={undefined} onCloseAutoFocus={onCloseAutoFocus}>
       <DialogHeader>
-        <DialogTitle>Log a call</DialogTitle>
-        <DialogDescription>
-          Where is {driverName ?? "the driver"} now? Leave it empty if they did not say.
-        </DialogDescription>
+        <DialogTitle>{driverName ?? "Driver"}</DialogTitle>
+        {phone && (
+          <div className="text-sm">
+            <PhoneLink phone={phone} />
+          </div>
+        )}
       </DialogHeader>
-      {fits.length > 0 && (
-        <div className="rounded-lg bg-muted px-3 py-2 text-sm">
-          <p className="text-muted-foreground">Orders to ask about</p>
-          <p className="font-medium">{fits.join(", ")}</p>
-        </div>
-      )}
       <form onSubmit={onSubmit}>
         <FieldGroup>
-          <div role="group" aria-label="Quick location" className="grid grid-cols-3 gap-2">
-            {QUICK_PLACES.map(({ label, ...quick }) => {
-              const selected =
-                place.division === quick.division &&
-                (quick.district === HOME.district) === isHome;
-              return (
-                <Button
-                  key={label}
-                  type="button"
-                  size="sm"
-                  className="px-1 text-xs"
-                  variant={selected ? "default" : "outline"}
-                  aria-pressed={selected}
-                  onClick={() => setPlace(selected ? NO_PLACE : quick)}
-                >
-                  {label}
-                </Button>
-              );
-            })}
-          </div>
           <div className="grid grid-cols-2 gap-4">
-            <PlaceFields
-              divisionName="division"
-              districtName="district"
-              value={place}
-              onChange={setPlace}
-            />
+            <Field>
+              <FieldLabel htmlFor="district">District</FieldLabel>
+              <NativeSelect
+                id="district"
+                name="district"
+                className="w-full"
+                value={place.district}
+                onChange={(e) => onDistrictChange(e.target.value)}
+              >
+                <NativeSelectOption value="">Not set</NativeSelectOption>
+                {/* First, because it is the most common answer. */}
+                <NativeSelectOption value={HOME.district}>{HOME.district}</NativeSelectOption>
+                {DIVISIONS.map((division) => (
+                  <NativeSelectOptGroup key={division} label={division}>
+                    {districtsOf(division)
+                      .filter((district) => district !== HOME.district)
+                      .map((district) => (
+                        <NativeSelectOption key={district} value={district}>
+                          {district}
+                        </NativeSelectOption>
+                      ))}
+                  </NativeSelectOptGroup>
+                ))}
+              </NativeSelect>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="division">Division</FieldLabel>
+              <NativeSelect
+                id="division"
+                name="division"
+                className="w-full"
+                value={place.division}
+                onChange={(e) => setPlace({ division: e.target.value, district: "" })}
+              >
+                <NativeSelectOption value="">Not set</NativeSelectOption>
+                {DIVISIONS.map((division) => (
+                  <NativeSelectOption key={division} value={division}>
+                    {division}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </Field>
           </div>
           {!isHome && (
             <Field>

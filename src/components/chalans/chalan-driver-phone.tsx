@@ -2,7 +2,7 @@ import { TruckPhone } from "@/components/trucks/call-log";
 
 /**
  * The driver's number on a chalan. The call is about a load that is already
- * arranged, so it never asks if the call is needed or suggests other orders.
+ * arranged, so it never asks if the call is needed.
  */
 export function ChalanDriverPhone({
   truck,
@@ -17,7 +17,7 @@ export function ChalanDriverPhone({
   return (
     <TruckPhone
       phone={truck.driverPhoneNumber ?? truck.ownerPhoneNumber}
-      target={{ truckId: truck.id, driverName: truck.driverName, fits: [], warning: null }}
+      target={{ truckId: truck.id, driverName: truck.driverName, warning: null }}
     />
   );
 }
