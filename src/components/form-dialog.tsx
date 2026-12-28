@@ -1,9 +1,12 @@
 "use client";
 
+import { Trash2Icon } from "lucide-react";
 import { useState, useTransition, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
+import { ConfirmDelete } from "@/components/confirm-delete";
 import { SaveButton } from "@/components/save-button";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -20,11 +23,14 @@ export function FormDialog({
   trigger,
   title,
   action,
+  remove,
   children,
 }: {
   trigger: ReactNode;
   title: string;
   action: (formData: FormData) => Promise<SaveResult>;
+  /** Adds a delete button. */
+  remove?: { name: string; description: string; action: () => Promise<void> };
   children: (errors: FieldErrors) => ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -67,6 +73,25 @@ export function FormDialog({
           <FieldGroup>
             {children(errors)}
             <DialogFooter className="justify-end">
+              {remove && (
+                <div className="flex-1">
+                  <ConfirmDelete
+                    title={`Delete ${remove.name}?`}
+                    description={remove.description}
+                    onConfirm={remove.action}
+                    trigger={
+                      <Button
+                        variant="outline"
+                        size="icon-lg"
+                        className="w-12 text-destructive pointer-coarse:w-12"
+                        aria-label={`Delete ${remove.name}`}
+                      >
+                        <Trash2Icon />
+                      </Button>
+                    }
+                  />
+                </div>
+              )}
               <SaveButton label="Save" pending={pending} />
             </DialogFooter>
           </FieldGroup>

@@ -33,7 +33,7 @@ export function LoginForm() {
         setError(errorMessage(result.error.status));
         return;
       }
-      router.replace("/dashboard");
+      router.replace("/trucks");
       router.refresh();
     });
   }

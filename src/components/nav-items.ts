@@ -7,7 +7,7 @@ import {
   WarehouseIcon,
 } from "lucide-react";
 
-/** Used by both the sidebar and the phone menu. `onPhone` items are always visible there. */
+/** `onPhone` items are in the bottom bar on phones, the others under More. */
 export const NAV_ITEMS = [
   { title: "Dashboard", href: "/dashboard", icon: LayoutDashboardIcon },
   { title: "Trucks", href: "/trucks", icon: TruckIcon, onPhone: true },

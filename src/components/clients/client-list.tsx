@@ -1,16 +1,17 @@
 "use client";
 
-import { PencilIcon, PlusIcon } from "lucide-react";
+import { PencilIcon } from "lucide-react";
 import { useState } from "react";
 
 import { ClientDialog } from "@/components/clients/client-dialog";
 import { DeleteClientButton } from "@/components/clients/delete-client-button";
 import { EmptyList } from "@/components/empty-list";
+import { ListHeader } from "@/components/list-header";
 import { CallButton, PhoneLink } from "@/components/phone-link";
 import { RowLink } from "@/components/row-link";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { plural } from "@/lib/plural";
+import { matchesSearch } from "@/lib/search";
 import type { ClientItem } from "@/server/clients";
 import type { MokamItem } from "@/server/mokams";
 
@@ -22,36 +23,25 @@ export function ClientList({
   mokams: MokamItem[];
 }) {
   const [search, setSearch] = useState("");
-  const words = search.toLowerCase().split(/\s+/).filter(Boolean);
-  const visible = clients.filter((client) => {
-    const text = [client.clientName, client.clientPhoneNumber, client.clientAddress]
-      .join(" ")
-      .toLowerCase();
-    return words.every((word) => text.includes(word));
-  });
+  const visible = clients.filter((client) =>
+    matchesSearch(search, [client.clientName, client.clientPhoneNumber, client.clientAddress]),
+  );
   const mokamNames = new Map(mokams.map((m) => [m.id, m.name]));
 
   return (
     <div className="space-y-4">
-      <div className="flex gap-2 max-md:sticky max-md:top-0 max-md:z-20 max-md:-mx-4 max-md:-mt-2 max-md:mb-2 max-md:bg-background max-md:px-4 max-md:py-2">
-        <Input
-          type="search"
-          aria-label="Search clients"
-          placeholder="Name, phone or address"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-        <ClientDialog
-          mokams={mokams}
-          trigger={
-            <Button size="icon" className="shrink-0 md:hidden">
-              <PlusIcon />
-              <span className="sr-only">Add client</span>
-            </Button>
-          }
-        />
-      </div>
-      {visible.length === 0 && <EmptyList title="No clients found" />}
+      <ListHeader
+        title="Clients"
+        count={clients.length}
+        placeholder="Name, phone or address"
+        search={search}
+        onSearch={setSearch}
+        addLabel="Add client"
+        add={(trigger) => <ClientDialog mokams={mokams} trigger={trigger} />}
+      />
+      {visible.length === 0 && (
+        <EmptyList title={clients.length === 0 ? "No clients yet" : "No clients found"} />
+      )}
       {visible.length > 0 && (
         <ul className="divide-y rounded-xl border bg-card">
           {visible.map((client) => {

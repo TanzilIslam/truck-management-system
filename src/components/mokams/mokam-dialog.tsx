@@ -8,7 +8,7 @@ import { MultiPick } from "@/components/multi-pick";
 import { PlacePicker } from "@/components/place-picker";
 import { TextField } from "@/components/text-field";
 import type { FieldErrors } from "@/lib/form-schema";
-import { saveMokam } from "@/server/mokam-actions";
+import { deleteMokam, saveMokam } from "@/server/mokam-actions";
 import type { MokamItem } from "@/server/mokams";
 import type { ProductItem } from "@/server/products";
 
@@ -66,6 +66,13 @@ export function MokamDialog({
       trigger={trigger}
       title={mokam ? "Edit mokam" : "Add mokam"}
       action={(formData) => saveMokam(mokam?.id ?? null, formData)}
+      remove={
+        mokam && {
+          name: mokam.name ?? "Unnamed mokam",
+          description: "It is also removed from any client that uses it. This can't be undone.",
+          action: () => deleteMokam(mokam.id),
+        }
+      }
     >
       {(errors) => <MokamFields mokam={mokam} products={products} errors={errors} />}
     </FormDialog>

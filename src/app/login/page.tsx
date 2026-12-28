@@ -15,7 +15,7 @@ import { LoginForm } from "./login-form";
 export const metadata: Metadata = { title: "Log in" };
 
 export default async function LoginPage() {
-  if (await getSession()) redirect("/dashboard");
+  if (await getSession()) redirect("/trucks");
 
   return (
     <main className="flex min-h-svh items-center justify-center bg-muted p-4">

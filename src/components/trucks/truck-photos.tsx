@@ -36,10 +36,10 @@ export function TruckPhotos({
           const formData = new FormData();
           formData.set("file", await shrinkPhoto(file), "photo.jpg");
           const { error } = await addTruckFile(truckId, kind, formData);
-          if (error) toast.error(`${file.name}: ${error}`);
+          if (error) toast.error(`${file.name}: ${error}`, { duration: 6000 });
           else added++;
         } catch {
-          toast.error(`${file.name}: could not be uploaded. Is it a photo?`);
+          toast.error(`${file.name}: could not be uploaded. Is it a photo?`, { duration: 6000 });
         }
       }
       if (added > 0) toast.success(added === 1 ? "Photo added" : `${added} photos added`);

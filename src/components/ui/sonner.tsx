@@ -34,8 +34,10 @@ const Toaster = ({ ...props }: ToasterProps) => {
         } as React.CSSProperties
       }
       toastOptions={{
+        duration: 2500,
         classNames: {
-          toast: "cn-toast",
+          // It covers the search and add button on phones, so taps go through.
+          toast: "cn-toast pointer-events-none!",
         },
       }}
       {...props}

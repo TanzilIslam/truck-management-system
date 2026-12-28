@@ -48,7 +48,7 @@ export function AppSidebar({ email }: { email: string }) {
           <SidebarGroupContent>
             <SidebarMenu>
               {NAV_ITEMS.map((item) => (
-                <SidebarMenuItem key={item.href}>
+                <SidebarMenuItem key={item.href} className={item.onPhone ? "max-md:hidden" : undefined}>
                   <SidebarMenuButton
                     asChild
                     isActive={pathname.startsWith(item.href)}
@@ -64,9 +64,9 @@ export function AppSidebar({ email }: { email: string }) {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter>
-        <p className="truncate px-2 text-xs text-muted-foreground">{email}</p>
-        <SidebarMenu>
+      <SidebarFooter className="max-md:flex-row max-md:items-center">
+        <p className="min-w-0 flex-1 truncate px-2 text-xs text-muted-foreground">{email}</p>
+        <SidebarMenu className="max-md:w-auto">
           <SidebarMenuItem>
             <SidebarMenuButton onClick={logOut}>
               <LogOutIcon />
