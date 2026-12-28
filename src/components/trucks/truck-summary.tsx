@@ -3,10 +3,13 @@ import { StarIcon } from "lucide-react";
 export function Rating({ value }: { value: number | null }) {
   if (!value) return null;
   return (
-    <span className="inline-flex" role="img" aria-label={`${value} out of 5 stars`}>
-      {Array.from({ length: value }, (_, i) => (
-        <StarIcon key={i} className="size-3.5 fill-amber-400 text-amber-400" />
-      ))}
+    <span
+      className="inline-flex items-center gap-0.5 text-sm font-medium"
+      role="img"
+      aria-label={`${value} out of 5 stars`}
+    >
+      {value}
+      <StarIcon className="size-3.5 fill-amber-400 text-amber-400" />
     </span>
   );
 }

@@ -1,15 +1,17 @@
-import { FilePlusIcon } from "lucide-react";
+import { BanknoteIcon, FilePlusIcon } from "lucide-react";
 import Link from "next/link";
 
 import { CallButtons } from "@/components/trucks/call-log";
 import { Button } from "@/components/ui/button";
 import type { CallTarget } from "@/lib/call-target";
+import { cn } from "@/lib/utils";
 
 /** The main things to do with a truck: call, log the call, make a chalan. */
 export function TruckActions({
   truck,
   target,
   chalanId,
+  iconOnly,
 }: {
   truck: {
     id: string;
@@ -19,13 +21,21 @@ export function TruckActions({
   target: CallTarget;
   /** Set while choosing a truck for this chalan. */
   chalanId?: number;
+  /** For lists, where the same buttons repeat for every truck. */
+  iconOnly?: boolean;
 }) {
   return (
-    <div className="relative z-10 flex gap-2 max-md:*:flex-auto md:gap-1">
+    <div
+      className={cn(
+        "relative z-10 flex gap-2 md:gap-1",
+        iconOnly ? "-ml-2.5 [&_svg:not([class*='size-'])]:size-5" : "max-md:*:flex-auto",
+      )}
+    >
       <CallButtons
         phone={truck.driverPhoneNumber ?? truck.ownerPhoneNumber}
         target={target}
         callFirst={!target.warning && !chalanId}
+        iconOnly={iconOnly}
       />
       {chalanId ? (
         <Button asChild>
@@ -35,10 +45,15 @@ export function TruckActions({
           </Link>
         </Button>
       ) : (
-        <Button variant="outline" asChild>
+        <Button
+          variant={iconOnly ? "ghost" : "outline"}
+          size={iconOnly ? "icon" : "default"}
+          title={iconOnly ? "Chalan" : undefined}
+          asChild
+        >
           <Link href={`/chalans/new?truck=${truck.id}`}>
-            <FilePlusIcon />
-            Chalan
+            <BanknoteIcon />
+            <span className={iconOnly ? "sr-only" : undefined}>Chalan</span>
           </Link>
         </Button>
       )}

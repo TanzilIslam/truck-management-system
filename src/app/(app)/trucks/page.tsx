@@ -29,11 +29,14 @@ export default async function TrucksPage({ searchParams }: PageProps<"/trucks">)
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Trucks" count={total}>
-        <Button size="lg" asChild>
-          <Link href="/trucks/new">Add truck</Link>
-        </Button>
-      </PageHeader>
+      {/* On phones the tabs show the count, and the button is beside the search. */}
+      <div className="max-md:sr-only">
+        <PageHeader title="Trucks" count={total}>
+          <Button size="lg" className="max-md:hidden" asChild>
+            <Link href="/trucks/new">Add truck</Link>
+          </Button>
+        </PageHeader>
+      </div>
 
       {filters.chalan && (
         <div className="flex items-center justify-between gap-3 rounded-lg bg-muted px-3 py-2 text-sm">

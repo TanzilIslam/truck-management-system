@@ -1,6 +1,6 @@
 "use client";
 
-import { PhoneCallIcon } from "lucide-react";
+import { MapPinIcon } from "lucide-react";
 import {
   createContext,
   use,
@@ -136,23 +136,32 @@ export function CallButtons({
   phone,
   target,
   callFirst,
+  iconOnly,
 }: {
   phone: string | null;
   target: CallTarget;
   /** Makes calling the main button. */
   callFirst: boolean;
+  iconOnly?: boolean;
 }) {
   const { onCall, onLog } = useCallLog();
   return (
     <>
       <CallButton
         phone={phone}
-        variant={callFirst ? "default" : "outline"}
+        variant={iconOnly ? "ghost" : callFirst ? "default" : "outline"}
+        iconOnly={iconOnly}
+        className={iconOnly && target.warning ? "text-muted-foreground" : undefined}
         onClick={(event, number) => onCall(event, target, number)}
       />
-      <Button variant="outline" onClick={(event) => onLog(event, target)}>
-        <PhoneCallIcon />
-        Log call
+      <Button
+        variant={iconOnly ? "ghost" : "outline"}
+        size={iconOnly ? "icon" : "default"}
+        title={iconOnly ? "Log call" : undefined}
+        onClick={(event) => onLog(event, target)}
+      >
+        <MapPinIcon />
+        <span className={iconOnly ? "sr-only" : undefined}>Log call</span>
       </Button>
     </>
   );

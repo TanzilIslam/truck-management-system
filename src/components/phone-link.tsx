@@ -3,6 +3,7 @@ import type { MouseEvent } from "react";
 
 import { Button } from "@/components/ui/button";
 import { splitPhones, telUrl } from "@/lib/phone";
+import { cn } from "@/lib/utils";
 
 type OnClick = (event: MouseEvent<HTMLElement>, number: string) => void;
 
@@ -26,19 +27,28 @@ export function PhoneLink({ phone, onClick }: { phone: string | null; onClick?: 
 export function CallButton({
   phone,
   variant,
+  iconOnly,
+  className,
   onClick,
 }: {
   phone: string | null;
-  variant?: "default" | "outline";
+  variant?: "default" | "outline" | "ghost";
+  iconOnly?: boolean;
+  className?: string;
   onClick?: OnClick;
 }) {
   const [number] = splitPhones(phone);
   if (!number) return null;
   return (
-    <Button variant={variant} className="md:hidden" asChild>
+    <Button
+      variant={variant}
+      size={iconOnly ? "icon" : "default"}
+      className={cn("md:hidden", className)}
+      asChild
+    >
       <a href={telUrl(number)} onClick={onClick && ((event) => onClick(event, number))}>
         <PhoneIcon />
-        Call
+        <span className={iconOnly ? "sr-only" : undefined}>Call</span>
       </a>
     </Button>
   );

@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getCallTarget } from "@/lib/call-target";
 import { matchesSavedSearch, searchKey, searchLabel, type SavedSearch } from "@/lib/truck-search";
+import { cn } from "@/lib/utils";
 import type { TruckListItem } from "@/server/trucks";
 
 export function TruckList({
@@ -39,7 +40,7 @@ export function TruckList({
         return (
           <li
             key={truck.id}
-            className="relative grid grid-cols-[1fr_auto] gap-3 p-4 max-md:gap-y-2 max-md:p-3 md:grid-cols-[1.2fr_1fr_1.2fr_auto] md:items-center"
+            className="relative grid grid-cols-[1fr_auto] gap-3 p-4 max-md:grid-rows-[auto_1fr] max-md:gap-y-1 max-md:p-3 md:grid-cols-[1.2fr_1fr_1.2fr_auto] md:items-center"
           >
             {/* One column on phones, two on larger screens. */}
             <div className="space-y-1 text-sm md:contents">
@@ -68,15 +69,27 @@ export function TruckList({
               </div>
             </div>
 
-            <div className="max-w-36 max-md:text-right md:max-w-none">
+            <div
+              className={cn(
+                "max-w-36 max-md:text-right md:max-w-none",
+                !chalanId && "max-md:row-span-2",
+              )}
+            >
               <LastCall call={truck.lastCall} status={truck.callStatus} />
             </div>
 
-            <div className="flex items-center gap-1 max-md:col-span-2 max-md:*:first:flex-1">
+            <div
+              className={cn(
+                "flex items-center gap-1 max-md:self-end",
+                // "Use truck" is wider than the icons.
+                chalanId && "max-md:col-span-2",
+              )}
+            >
               <TruckActions
                 truck={truck}
                 target={target}
                 chalanId={chalanId}
+                iconOnly
               />
               {/* On phones these are on the truck's own page. */}
               <div className="hidden md:flex">

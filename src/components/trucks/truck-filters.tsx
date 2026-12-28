@@ -1,11 +1,14 @@
 "use client";
 
+import { PlusIcon } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 
 import { FilterBar } from "@/components/filter-bar";
 import { LocationTabs } from "@/components/trucks/location-tabs";
 import { SavedSearches } from "@/components/trucks/saved-searches";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import type { LocationFilter } from "@/lib/call-status";
@@ -125,6 +128,13 @@ export function TruckFilterBar({
             value={search}
             onChange={(e) => onSearch(e.target.value)}
           />
+        }
+        action={
+          <Button size="icon" className="md:hidden" asChild>
+            <Link href="/trucks/new" aria-label="Add truck">
+              <PlusIcon />
+            </Link>
+          </Button>
         }
         below={
           <SavedSearches
