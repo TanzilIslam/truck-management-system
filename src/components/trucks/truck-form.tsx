@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckIcon, LoaderCircleIcon, XIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
@@ -180,7 +181,7 @@ export function TruckForm({ truck }: { truck?: Truck }) {
                 options={TRUCK_TYPES}
                 defaultValue={truck?.truckType ?? ""}
               />
-              <RatingPicker defaultValue={truck?.rating ?? null} />
+              <CompanySelect defaultValue={truck?.truckCompany ?? ""} />
             </div>
             <QuickPick
               name="truckSize"
@@ -201,11 +202,12 @@ export function TruckForm({ truck }: { truck?: Truck }) {
               error={errors.truckLoadCapacity?.[0]}
             />
             <RotationPicker defaultValue={truck?.truckRotation} />
-            <div className="grid grid-cols-2 gap-x-4 gap-y-5 max-md:gap-3">
-              <CompanySelect defaultValue={truck?.truckCompany ?? ""} />
+            <div className="grid grid-cols-2 gap-x-4 max-md:gap-x-3">
               <TextField name="truckModel" label="Model" errors={errors} defaultValue={truck?.truckModel ?? ""} />
-              <ColorField name="truckColor" label="Body color" defaultValue={truck?.truckColor ?? ""} />
-              <ColorField name="truckCabinetColor" label="Cabinet color" defaultValue={truck?.truckCabinetColor ?? ""} />
+              <div className="grid grid-cols-2 gap-2">
+                <ColorField name="truckColor" label="Body color" shortLabel="Body" defaultValue={truck?.truckColor ?? ""} />
+                <ColorField name="truckCabinetColor" label="Cabinet color" shortLabel="Cabinet" defaultValue={truck?.truckCabinetColor ?? ""} />
+              </div>
             </div>
 
             {truck ? (
@@ -220,12 +222,25 @@ export function TruckForm({ truck }: { truck?: Truck }) {
         </CardContent>
       </Card>
 
-      <FormFooter>
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending ? "Saving…" : "Save truck"}
+      <FormFooter start={<RatingPicker defaultValue={truck?.rating ?? null} />}>
+        <Button
+          type="submit"
+          size="icon-lg"
+          className="w-12 pointer-coarse:w-12"
+          aria-label="Save truck"
+          title="Save truck"
+          disabled={pending}
+        >
+          {pending ? <LoaderCircleIcon className="animate-spin" /> : <CheckIcon />}
         </Button>
-        <Button variant="outline" size="lg" asChild>
-          <Link href={truck ? `/trucks/${truck.id}` : "/trucks"}>Cancel</Link>
+        <Button variant="outline" size="icon-lg" className="w-12 pointer-coarse:w-12" asChild>
+          <Link
+            href={truck ? `/trucks/${truck.id}` : "/trucks"}
+            aria-label="Cancel"
+            title="Cancel"
+          >
+            <XIcon />
+          </Link>
         </Button>
       </FormFooter>
     </form>

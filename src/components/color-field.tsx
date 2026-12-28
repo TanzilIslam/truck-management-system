@@ -10,10 +10,13 @@ import { Field, FieldLabel } from "@/components/ui/field";
 export function ColorField({
   name,
   label,
+  shortLabel,
   defaultValue = "",
 }: {
   name: string;
   label: string;
+  /** Shown in place of the label, for a narrow field. */
+  shortLabel: string;
   defaultValue?: string;
 }) {
   const [color, setColor] = useState(defaultValue);
@@ -21,7 +24,7 @@ export function ColorField({
 
   return (
     <Field>
-      <FieldLabel htmlFor={name}>{label}</FieldLabel>
+      <FieldLabel htmlFor={name}>{shortLabel}</FieldLabel>
       <input type="hidden" name={name} value={color} />
       <div className="flex h-8 items-center gap-1 rounded-lg border border-input pl-1 has-[input:focus-visible]:border-ring has-[input:focus-visible]:ring-3 has-[input:focus-visible]:ring-ring/50 pointer-coarse:h-9">
         <div className="relative flex h-6 min-w-0 flex-1 items-center">
@@ -29,9 +32,8 @@ export function ColorField({
             <span className="size-full rounded-md border" style={{ backgroundColor: code }} />
           ) : (
             <span className="flex min-w-0 items-center gap-2 pl-1.5 text-sm text-muted-foreground">
-              <PaletteIcon className="size-4 shrink-0" />
-              {/* A color that was saved as a word, like "Red". */}
-              <span className="truncate">{color || "Choose"}</span>
+              {/* An old color can be a word, like "Red". */}
+              {color ? <span className="truncate">{color}</span> : <PaletteIcon className="size-4" />}
             </span>
           )}
           {/* On top of the preview, so that a tap opens the picker. Starts at grey,
@@ -39,6 +41,7 @@ export function ColorField({
           <input
             id={name}
             type="color"
+            aria-label={label}
             value={code ?? "#808080"}
             onChange={(e) => setColor(e.target.value)}
             className="absolute -inset-y-1.5 inset-x-0 h-9 w-full cursor-pointer opacity-0"
@@ -49,6 +52,7 @@ export function ColorField({
             type="button"
             variant="ghost"
             size="icon-sm"
+            className="w-6 pointer-coarse:w-7"
             aria-label={`Remove ${label.toLowerCase()}`}
             onClick={() => setColor("")}
           >
