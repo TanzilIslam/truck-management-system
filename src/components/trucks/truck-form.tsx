@@ -1,13 +1,13 @@
 "use client";
 
-import { ChevronDownIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { Disclosure } from "@/components/disclosure";
 import { FormFooter } from "@/components/form-footer";
-import { PlaceFields } from "@/components/place-fields";
+import { PlacePicker } from "@/components/place-picker";
 import { QuickPick } from "@/components/quick-pick";
 import { TextField } from "@/components/text-field";
 import { RatingPicker } from "@/components/trucks/rating-picker";
@@ -62,41 +62,40 @@ function PersonFields({
   errors: FieldErrors;
 }) {
   return (
-    <div className="grid grid-cols-2 gap-x-4 gap-y-5 max-md:gap-3">
-      <TextField
-        className="col-span-2 sm:col-span-1"
-        name={`${prefix}Name`}
-        label="Name"
-        errors={errors}
-        value={value.name}
-        onChange={(e) => onChange({ ...value, name: e.target.value })}
-      />
-      <TextField
-        className="col-span-2 sm:col-span-1"
-        name={`${prefix}PhoneNumber`}
-        label="Phone"
-        type="tel"
-        errors={errors}
-        value={value.phone}
-        onChange={(e) => onChange({ ...value, phone: e.target.value })}
-      />
-      <PlaceFields
+    <div className="space-y-5 max-md:space-y-3">
+      <div className="grid grid-cols-2 gap-x-4 max-md:gap-x-3">
+        <TextField
+          name={`${prefix}Name`}
+          label="Name"
+          errors={errors}
+          value={value.name}
+          onChange={(e) => onChange({ ...value, name: e.target.value })}
+        />
+        <TextField
+          name={`${prefix}PhoneNumber`}
+          label="Phone"
+          type="tel"
+          errors={errors}
+          value={value.phone}
+          onChange={(e) => onChange({ ...value, phone: e.target.value })}
+        />
+      </div>
+      <PlacePicker
         divisionName={`${prefix}AddressDivision`}
         districtName={`${prefix}AddressDistrict`}
         value={value}
         onChange={(place) => onChange({ ...value, ...place })}
       />
-      <Field className="col-span-2">
-        <FieldLabel htmlFor={`${prefix}Address`}>Address</FieldLabel>
+      <Disclosure label="Address" preview={value.address}>
         <Textarea
-          id={`${prefix}Address`}
           name={`${prefix}Address`}
+          aria-label="Address"
           rows={2}
           maxLength={500}
           value={value.address}
           onChange={(e) => onChange({ ...value, address: e.target.value })}
         />
-      </Field>
+      </Disclosure>
     </div>
   );
 }
@@ -159,62 +158,6 @@ export function TruckForm({ truck }: { truck?: Truck }) {
       </Card>
 
       <Card>
-        <CardHeader>
-          <CardTitle>Truck</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <FieldGroup>
-            <TextField name="truckNumber" label="Truck number" errors={errors} defaultValue={truck?.truckNumber ?? ""} />
-            <QuickPick
-              name="truckSize"
-              label="Size (feet)"
-              options={COMMON_SIZES}
-              defaultValue={String(truck?.truckSize ?? "")}
-              other={{ type: "number", step: "any", min: "0" }}
-              error={errors.truckSize?.[0]}
-            />
-            <div className="grid grid-cols-2 gap-x-4 gap-y-5 max-md:gap-3">
-              <QuickPick
-                name="truckType"
-                label="Type"
-                options={TRUCK_TYPES}
-                defaultValue={truck?.truckType ?? ""}
-              />
-              <TextField name="truckLoadCapacity" label="Load capacity (ton)" type="number" step="any" min="0" errors={errors} defaultValue={truck?.truckLoadCapacity ?? ""} />
-            </div>
-            <RotationPicker defaultValue={truck?.truckRotation} />
-            <RatingPicker defaultValue={truck?.rating ?? null} />
-
-            <details open={showMore} className="group">
-              <summary className="flex cursor-pointer list-none items-center justify-between rounded-md text-sm font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:min-h-9 [&::-webkit-details-marker]:hidden">
-                More details
-                <ChevronDownIcon className="size-4 text-muted-foreground group-open:rotate-180" />
-              </summary>
-              <div className="grid grid-cols-2 gap-x-4 gap-y-5 pt-3 max-md:gap-3">
-                <TextField name="truckCompany" label="Company" list="truck-companies" errors={errors} defaultValue={truck?.truckCompany ?? ""} />
-                <TextField name="truckModel" label="Model" errors={errors} defaultValue={truck?.truckModel ?? ""} />
-                <TextField name="truckColor" label="Body color" errors={errors} defaultValue={truck?.truckColor ?? ""} />
-                <TextField name="truckCabinetColor" label="Cabinet color" errors={errors} defaultValue={truck?.truckCabinetColor ?? ""} />
-                <TextField className="col-span-2" name="specialIdentity" label="Special identity" errors={errors} defaultValue={truck?.specialIdentity ?? ""} />
-              </div>
-            </details>
-            <datalist id="truck-companies">
-              {COMPANIES.map((company) => <option key={company} value={company} />)}
-            </datalist>
-
-            {truck ? (
-              <Field orientation="horizontal">
-                <Checkbox id="isActive" name="isActive" defaultChecked={truck.isActive} />
-                <FieldLabel htmlFor="isActive" className="flex-1 pointer-coarse:py-2">Active</FieldLabel>
-              </Field>
-            ) : (
-              <input type="hidden" name="isActive" value="on" />
-            )}
-          </FieldGroup>
-        </CardContent>
-      </Card>
-
-      <Card>
         <CardHeader className="items-center">
           <CardTitle>Owner</CardTitle>
           <CardAction className="row-span-1 flex items-center gap-2 self-center">
@@ -241,6 +184,58 @@ export function TruckForm({ truck }: { truck?: Truck }) {
             <PersonFields prefix="owner" value={owner} onChange={setOwner} errors={errors} />
           </CardContent>
         )}
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Truck</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <FieldGroup>
+            <TextField name="truckNumber" label="Truck number" errors={errors} defaultValue={truck?.truckNumber ?? ""} />
+            <QuickPick
+              name="truckSize"
+              label="Size (feet)"
+              options={COMMON_SIZES}
+              defaultValue={String(truck?.truckSize ?? "")}
+              other={{ type: "number", step: "any", min: "0" }}
+              error={errors.truckSize?.[0]}
+            />
+            <div className="grid grid-cols-2 gap-x-4 gap-y-5 max-md:gap-3">
+              <QuickPick
+                name="truckType"
+                label="Type"
+                options={TRUCK_TYPES}
+                defaultValue={truck?.truckType ?? ""}
+              />
+              <TextField name="truckLoadCapacity" label="Load capacity (ton)" type="number" step="any" min="0" errors={errors} defaultValue={truck?.truckLoadCapacity ?? ""} />
+            </div>
+            <RotationPicker defaultValue={truck?.truckRotation} />
+            <RatingPicker defaultValue={truck?.rating ?? null} />
+
+            <Disclosure label="More details" open={showMore}>
+              <div className="grid grid-cols-2 gap-x-4 gap-y-5 max-md:gap-3">
+                <TextField name="truckCompany" label="Company" list="truck-companies" errors={errors} defaultValue={truck?.truckCompany ?? ""} />
+                <TextField name="truckModel" label="Model" errors={errors} defaultValue={truck?.truckModel ?? ""} />
+                <TextField name="truckColor" label="Body color" errors={errors} defaultValue={truck?.truckColor ?? ""} />
+                <TextField name="truckCabinetColor" label="Cabinet color" errors={errors} defaultValue={truck?.truckCabinetColor ?? ""} />
+                <TextField className="col-span-2" name="specialIdentity" label="Special identity" errors={errors} defaultValue={truck?.specialIdentity ?? ""} />
+              </div>
+            </Disclosure>
+            <datalist id="truck-companies">
+              {COMPANIES.map((company) => <option key={company} value={company} />)}
+            </datalist>
+
+            {truck ? (
+              <Field orientation="horizontal">
+                <Checkbox id="isActive" name="isActive" defaultChecked={truck.isActive} />
+                <FieldLabel htmlFor="isActive" className="flex-1 pointer-coarse:py-2">Active</FieldLabel>
+              </Field>
+            ) : (
+              <input type="hidden" name="isActive" value="on" />
+            )}
+          </FieldGroup>
+        </CardContent>
       </Card>
 
       <FormFooter>
