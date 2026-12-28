@@ -9,7 +9,13 @@ import { formatDateTime, formatDay } from "@/lib/dates";
 import { formatPlace } from "@/lib/place";
 import { deleteCall } from "@/server/truck-actions";
 
-export function CallHistory({ calls }: { calls: (typeof truckCalls.$inferSelect)[] }) {
+export function CallHistory({
+  calls,
+  readOnly,
+}: {
+  calls: (typeof truckCalls.$inferSelect)[];
+  readOnly?: boolean;
+}) {
   if (calls.length === 0) {
     return <p className="text-sm text-muted-foreground">No calls yet.</p>;
   }
@@ -25,16 +31,18 @@ export function CallHistory({ calls }: { calls: (typeof truckCalls.$inferSelect)
             {call.arrivesOn && <p>Coming to Bhola on {formatDay(call.arrivesOn)}</p>}
             {call.note && <p className="text-muted-foreground">{call.note}</p>}
           </div>
-          <ConfirmDelete
-            title="Delete this call?"
-            description={`The call on ${formatDateTime(call.calledAt)} will be removed.`}
-            onConfirm={() => deleteCall(call.id)}
-            trigger={
-              <Button variant="ghost" size="icon-sm" aria-label="Delete call">
-                <Trash2Icon />
-              </Button>
-            }
-          />
+          {!readOnly && (
+            <ConfirmDelete
+              title="Delete this call?"
+              description={`The call on ${formatDateTime(call.calledAt)} will be removed.`}
+              onConfirm={() => deleteCall(call.id)}
+              trigger={
+                <Button variant="ghost" size="icon-sm" aria-label="Delete call">
+                  <Trash2Icon />
+                </Button>
+              }
+            />
+          )}
         </li>
       ))}
     </ul>

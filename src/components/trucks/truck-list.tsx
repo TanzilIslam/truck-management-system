@@ -46,7 +46,9 @@ export function TruckList({
               <div className="md:space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <RowLink href={`/trucks/${truck.id}`}>{title}</RowLink>
-                  <Rating value={truck.rating} />
+                  <span className="contents max-md:hidden">
+                    <Rating value={truck.rating} />
+                  </span>
                   {!truck.isActive && <Badge variant="secondary">Inactive</Badge>}
                 </div>
                 <div className="hidden space-y-1 md:block">
@@ -69,7 +71,12 @@ export function TruckList({
             </div>
 
             <div className="max-w-36 max-md:row-span-2 max-md:text-right md:max-w-none">
-              <LastCall call={truck.lastCall} status={truck.callStatus} />
+              <LastCall
+                truckId={truck.id}
+                title={title}
+                call={truck.lastCall}
+                status={truck.callStatus}
+              />
             </div>
 
             <div className="flex items-center gap-1 max-md:self-end">
@@ -79,6 +86,9 @@ export function TruckList({
                 chalanId={chalanId}
                 iconOnly
               />
+              <span className="md:hidden">
+                <Rating value={truck.rating} />
+              </span>
               {/* On phones these are on the truck's own page. */}
               <div className="hidden md:flex">
                 <Button variant="ghost" size="icon" asChild>

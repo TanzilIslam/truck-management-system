@@ -12,6 +12,7 @@ import { truckCalls, trucks } from "@/db/schema";
 import type { FieldErrors } from "@/lib/form-schema";
 import { requireAdmin } from "@/lib/session";
 import { callSchema, truckSchema } from "@/lib/truck-schema";
+import { getTruckCalls } from "@/server/trucks";
 
 const idSchema = z.uuid();
 
@@ -74,6 +75,13 @@ export async function deleteTruck(id: string) {
 }
 
 /* ---------- Calls ---------- */
+
+/** For the popup in the truck list. */
+export async function getCalls(truckId: string) {
+  await requireAdmin();
+  const { calls } = await getTruckCalls(idSchema.parse(truckId));
+  return calls;
+}
 
 export async function logCall(truckId: string, formData: FormData) {
   await requireAdmin();
