@@ -23,7 +23,7 @@ export default async function AppLayout({
         <header className="hidden h-12 items-center border-b bg-background px-4 md:flex">
           <SidebarTrigger />
         </header>
-        <div className="flex-1 p-4 max-md:pb-18 md:p-6">
+        <div className="flex-1 p-4 max-md:pb-[calc(env(safe-area-inset-bottom)+4.75rem)] md:p-6">
           <CallLogProvider initialCall={await getOpenCall()}>{children}</CallLogProvider>
         </div>
       </SidebarInset>
