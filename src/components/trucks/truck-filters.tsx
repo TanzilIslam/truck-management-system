@@ -124,7 +124,8 @@ export function TruckFilterBar({
     </NativeSelect>
   );
 
-  // The same filters on phones, one tap each. A second tap removes the filter.
+  // The filters on phones, one tap each. A second tap removes the filter.
+  // Documents, status and sort are only on wide screens, to keep the popup short.
   const row = (
     key: keyof TruckSearch,
     label: string,
@@ -139,7 +140,7 @@ export function TruckFilterBar({
             key={value}
             className="min-w-9 grow px-2"
             selected={selected}
-            onClick={() => applyFilter(key, selected && !(key in DEFAULTS) ? "" : value)}
+            onClick={() => applyFilter(key, selected ? "" : value)}
           >
             {text}
           </ChoiceButton>
@@ -199,26 +200,6 @@ export function TruckFilterBar({
             {row("ton", "Load capacity", tonOptions)}
             {row("rotation", "Rotation", rotationOptions, true)}
             {row("type", "Type", typeOptions)}
-            {row(
-              "status",
-              "Status",
-              [
-                ["active", "Active"],
-                ["inactive", "Inactive"],
-                ["all", "Both"],
-              ],
-              true,
-            )}
-            {row(
-              "sort",
-              "Sort",
-              [
-                ["call", "Good to call"],
-                ["newest", "Newest"],
-                ["rating", "Best rating"],
-              ],
-              true,
-            )}
           </div>
         }
         popupFooter={
@@ -246,6 +227,7 @@ export function TruckFilterBar({
           ["4", "4+ stars"],
           ["5", "5 stars"],
         ])}
+        {select("documents", "Any documents", [["yes", "Has documents"]])}
         {select("status", "Status", [
           ["active", "Active"],
           ["inactive", "Inactive"],

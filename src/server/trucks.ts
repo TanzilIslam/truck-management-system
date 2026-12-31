@@ -55,6 +55,7 @@ function buildWhere(filters: TruckFilters) {
   if (filters.ton) where.push(eq(trucks.truckLoadCapacity, filters.ton));
   if (filters.type) where.push(eq(trucks.truckType, filters.type));
   if (filters.rating) where.push(gte(trucks.rating, filters.rating));
+  if (filters.documents) where.push(sql`cardinality(${trucks.truckDocumentImages}) > 0`);
   if (filters.rotation) {
     where.push(arrayContains(trucks.truckRotation, [filters.rotation]));
   }

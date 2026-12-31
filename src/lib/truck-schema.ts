@@ -83,6 +83,8 @@ export const truckFiltersSchema = z.object({
   rotation: param(z.enum(DIVISIONS)),
   type: param(z.enum(TRUCK_TYPES)),
   rating: param(z.coerce.number().int().min(1).max(5)),
+  /** Only trucks with photos of their documents. */
+  documents: param(z.literal("yes")),
   status: z.enum(["active", "inactive", "all"]).catch("active"),
   sort: z.enum(["call", "newest", "rating"]).catch("call"),
   /** The first tab with trucks when not set. */

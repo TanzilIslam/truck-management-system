@@ -105,7 +105,7 @@ export function FilterBar({
         </Dialog>
         {action}
       </div>
-      <div className="hidden grid-cols-4 items-end gap-2 md:grid">
+      <div className="hidden grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] items-end gap-2 md:grid">
         {children}
         <Button variant="ghost" className="justify-self-start" onClick={onClear}>
           Clear
