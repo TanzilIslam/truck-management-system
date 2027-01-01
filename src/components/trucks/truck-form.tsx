@@ -24,10 +24,13 @@ import { saveTruck } from "@/server/truck-actions";
 
 type Truck = typeof trucks.$inferSelect;
 
-const range = (from: number, to: number) =>
-  Array.from({ length: to - from + 1 }, (_, i) => String(from + i));
-const SIZES = range(9, 24);
-const TONS = range(7, 24);
+const range = (from: number, to: number, unit: string) =>
+  Array.from({ length: to - from + 1 }, (_, i) => ({
+    value: from + i,
+    label: `${from + i} ${unit}`,
+  }));
+const SIZES = range(9, 24, "ft");
+const TONS = range(7, 24, "ton");
 const COMPANIES = [
   "Tata Motors", "Ashok Leyland", "Isuzu Motors", "Hino Motors", "Eicher Motors",
   "Mahindra & Mahindra", "Volvo Trucks", "Foton Motor", "Dongfeng Motor", "FAW Group",
@@ -186,26 +189,10 @@ export function TruckForm({ truck }: { truck?: Truck }) {
               />
               <SearchSelect name="truckCompany" label="Company" options={companies.map(toOption)} defaultValue={truck?.truckCompany} />
             </div>
-            <QuickPick
-              name="truckSize"
-              label="Size (feet)"
-              swipe
-              unit="ft"
-              options={SIZES}
-              defaultValue={String(truck?.truckSize ?? "")}
-              other={{ type: "number", step: "any", min: "0" }}
-              error={errors.truckSize?.[0]}
-            />
-            <QuickPick
-              name="truckLoadCapacity"
-              label="Load capacity (ton)"
-              swipe
-              unit="ton"
-              options={TONS}
-              defaultValue={String(truck?.truckLoadCapacity ?? "")}
-              other={{ type: "number", step: "any", min: "0" }}
-              error={errors.truckLoadCapacity?.[0]}
-            />
+            <div className="grid grid-cols-2 gap-x-4 max-md:gap-x-3">
+              <SearchSelect name="truckSize" label="Size (feet)" unit="ft" options={SIZES} defaultValue={truck?.truckSize} error={errors.truckSize?.[0]} />
+              <SearchSelect name="truckLoadCapacity" label="Capacity (ton)" unit="ton" options={TONS} defaultValue={truck?.truckLoadCapacity} error={errors.truckLoadCapacity?.[0]} />
+            </div>
             <MultiPick
               name="truckRotation"
               label="Rotation"

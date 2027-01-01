@@ -15,7 +15,6 @@ export function QuickPick({
   label,
   options,
   defaultValue = "",
-  unit,
   showLabel,
   other,
   swipe,
@@ -25,8 +24,6 @@ export function QuickPick({
   label: string;
   options: readonly string[];
   defaultValue?: string;
-  /** Shown after each option, like "ft". */
-  unit?: string;
   /** Puts the label in front, for options that don't explain themselves. */
   showLabel?: boolean;
   /** For the field that "Other" opens. Leave it out when there is no other answer. */
@@ -46,7 +43,7 @@ export function QuickPick({
       selected={selected === option}
       onClick={() => setSelected(selected === option ? "" : option)}
     >
-      {unit && option !== OTHER ? `${option} ${unit}` : option}
+      {option}
     </ChoiceButton>
   ));
 

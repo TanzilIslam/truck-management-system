@@ -7,6 +7,7 @@ import { useEffect, useOptimistic, useRef, useState, useTransition } from "react
 
 import { ChoiceButton } from "@/components/choice-button";
 import { FilterBar } from "@/components/filter-bar";
+import { SearchSelect } from "@/components/search-select";
 import { SwipeRow } from "@/components/swipe-row";
 import { LocationTabs } from "@/components/trucks/location-tabs";
 import { RatingStars } from "@/components/trucks/rating-picker";
@@ -149,6 +150,18 @@ export function TruckFilterBar({
     </SwipeRow>
   );
 
+  const searchSelect = (key: "size" | "ton", label: string, options: [string, string][]) => (
+    <SearchSelect
+      name={key}
+      label={label}
+      options={options.map(([value, text]) => ({ value, label: text }))}
+      value={String(values[key] ?? "")}
+      onChange={(value) => applyFilter(key, value)}
+      emptyLabel="Any"
+      modal
+    />
+  );
+
   const sizeOptions = sizes.map((n): [string, string] => [String(n), `${n} ft`]);
   const tonOptions = tons.map((n): [string, string] => [String(n), `${n} ton`]);
   const rotationOptions = DIVISIONS.map((d): [string, string] => [d, d]);
@@ -196,8 +209,14 @@ export function TruckFilterBar({
         }
         popup={
           <div className="flex min-w-0 flex-col gap-3">
-            {row("size", "Size", sizeOptions)}
-            {row("ton", "Load capacity", tonOptions)}
+            <div className="grid grid-cols-2 gap-3">
+              {searchSelect("size", "Size (feet)", sizeOptions)}
+              {searchSelect(
+                "ton",
+                "Capacity (ton)",
+                tonOptions.filter(([ton]) => Number(ton) >= 7 || ton === String(values.ton)),
+              )}
+            </div>
             {row("rotation", "Rotation", rotationOptions, true)}
             {row("type", "Type", typeOptions)}
           </div>
