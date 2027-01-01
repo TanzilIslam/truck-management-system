@@ -19,6 +19,8 @@ import { DIVISIONS } from "@/lib/geo";
 import { TRUCK_TYPES } from "@/lib/options";
 import {
   DEFAULTS,
+  SORT_LABELS,
+  SORTS,
   toParams,
   toUrl,
   writeCookie,
@@ -124,16 +126,20 @@ export function TruckFilterBar({
     </NativeSelect>
   );
 
-  // The filters on phones. Documents, status and sort are only on wide screens,
+  // The filters on phones. Documents and status are only on wide screens,
   // to keep the popup short.
-  const searchSelect = (key: "size" | "ton" | "rotation", label: string, options: [string, string][]) => (
+  const searchSelect = (
+    key: "size" | "ton" | "rotation" | "sort",
+    label: string,
+    options: [string, string][],
+  ) => (
     <SearchSelect
       name={key}
       label={label}
       options={options.map(([value, text]) => ({ value, label: text }))}
       value={String(values[key] ?? "")}
       onChange={(value) => applyFilter(key, value)}
-      emptyLabel="Any"
+      emptyLabel={key in DEFAULTS ? null : "Any"}
     />
   );
 
@@ -141,6 +147,7 @@ export function TruckFilterBar({
   const tonOptions = tons.map((n): [string, string] => [String(n), `${n} ton`]);
   const rotationOptions = DIVISIONS.map((d): [string, string] => [d, d]);
   const typeOptions = TRUCK_TYPES.map((t): [string, string] => [t, t]);
+  const sortOptions = SORTS.map((sort): [string, string] => [sort, SORT_LABELS[sort]]);
 
   const activeCount = [...toParams(values).keys()].filter(
     (key) => !["q", "chalan", "client", "location"].includes(key),
@@ -208,6 +215,7 @@ export function TruckFilterBar({
                 ))}
               </div>
             </div>
+            {searchSelect("sort", "Sort", sortOptions)}
           </div>
         }
         popupFooter={
@@ -241,11 +249,7 @@ export function TruckFilterBar({
           ["inactive", "Inactive"],
           ["all", "Active and inactive"],
         ])}
-        {select("sort", "Sort", [
-          ["call", "Good to call first"],
-          ["newest", "Newest first"],
-          ["rating", "Best rating first"],
-        ])}
+        {select("sort", "Sort", sortOptions)}
       </FilterBar>
       {/* A text search looks everywhere. */}
       {!values.q && (

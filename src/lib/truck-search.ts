@@ -8,7 +8,18 @@ export type SavedSearch = Pick<
   "size" | "ton" | "type" | "rotation" | "rating"
 >;
 
-export const DEFAULTS = { status: "active", sort: "call" } as const;
+export const DEFAULTS = { status: "active", sort: "newest" } as const;
+
+/** The orders of the truck list, in the order of the menu. */
+export const SORTS = ["newest", "call", "oldest", "latest", "trips"] as const;
+
+export const SORT_LABELS: Record<(typeof SORTS)[number], string> = {
+  newest: "Newest added",
+  call: "Best to call",
+  oldest: "Longest not called",
+  latest: "Latest call",
+  trips: "Most trips",
+};
 
 export function toParams(values: Partial<TruckSearch>) {
   const params = new URLSearchParams();

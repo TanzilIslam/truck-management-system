@@ -5,6 +5,7 @@ import { daysUntil, fromDateTimeInput } from "@/lib/dates";
 import { emptyToNull, optionalDivision, optionalText } from "@/lib/form-schema";
 import { DIVISIONS } from "@/lib/geo";
 import { TRUCK_TYPES } from "@/lib/options";
+import { DEFAULTS, SORTS } from "@/lib/truck-search";
 
 const optionalNumber = (max: number) =>
   z.preprocess(
@@ -86,7 +87,7 @@ export const truckFiltersSchema = z.object({
   /** Only trucks with photos of their documents. */
   documents: param(z.literal("yes")),
   status: z.enum(["active", "inactive", "all"]).catch("active"),
-  sort: z.enum(["call", "newest", "rating"]).catch("call"),
+  sort: z.enum(SORTS).catch(DEFAULTS.sort),
   /** The first tab with trucks when not set. */
   location: param(z.enum(LOCATION_FILTERS)),
   /** Set while choosing a truck for this chalan. */

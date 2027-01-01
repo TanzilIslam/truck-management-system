@@ -32,7 +32,7 @@ Setup values are described in `.env.example`. Migrations and `admin:set` run aga
 
 **List filters live in the URL.** They are parsed with a schema whose fields `.catch()` bad values, so a broken URL never errors. The last truck search, the saved searches and a call not yet logged are kept in cookies (`COOKIES` in `src/lib/truck-search.ts`); opening `/trucks` with no query redirects to the last search. The `chalan` and `client` params put the truck list in "choosing a truck for…" mode.
 
-**Call status** decides which trucks are worth calling, and drives the tabs and default order of the truck list. It is derived from the newest `truck_calls` row and never stored. The rules exist twice and must be changed together: `getCallStatus()` in `src/lib/call-status.ts`, and the SQL `case` in `getTrucks()` in `src/server/trucks.ts`.
+**Call status** decides which trucks are worth calling, and drives the tabs of the truck list and its "Best to call" order. It is derived from the newest `truck_calls` row and never stored. The rules exist twice and must be changed together: `getCallStatus()` in `src/lib/call-status.ts`, and the SQL `case` in `getTrucks()` in `src/server/trucks.ts`.
 
 **Calling a driver** goes through `CallLogProvider` (`src/components/trucks/call-log.tsx`), mounted in the app layout. Use its buttons (`TruckPhone`, `TruckCallButton`, `CallButtons`) for truck phone numbers rather than a plain `tel:` link: they warn when a call would only disturb the driver, and open the log popup.
 

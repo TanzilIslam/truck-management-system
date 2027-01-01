@@ -50,8 +50,8 @@ export function ChalanForm({
 
   const truckChanged = chalan && truck && chalan.truckId !== truck.id;
   const pickTruckUrl = chalan
-    ? `/trucks?sort=call&chalan=${chalan.id}`
-    : `/trucks?sort=call${clientId ? `&client=${clientId}` : ""}`;
+    ? `/trucks?sort=newest&chalan=${chalan.id}`
+    : `/trucks?sort=newest${clientId ? `&client=${clientId}` : ""}`;
   const listUrl = clientId ? `/clients/${clientId}` : "/chalans";
 
   function save(form: HTMLFormElement, isDraft: boolean) {

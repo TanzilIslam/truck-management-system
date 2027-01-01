@@ -145,8 +145,8 @@ export function SearchSelect({
   onChange?: (value: string) => void;
   /** For numbers, like "ft". A number that is not on the list can then be typed. */
   unit?: string;
-  /** The choice that removes the value. */
-  emptyLabel?: string;
+  /** The choice that removes the value. null when there must be one. */
+  emptyLabel?: string | null;
   error?: string;
 }) {
   const [innerValue, setValue] = useState(String(defaultValue ?? ""));
@@ -185,7 +185,9 @@ export function SearchSelect({
         search={search}
         onSearch={setSearch}
       >
-        {selected && <CommandItem onSelect={() => choose("")}>{emptyLabel}</CommandItem>}
+        {selected && emptyLabel !== null && (
+          <CommandItem onSelect={() => choose("")}>{emptyLabel}</CommandItem>
+        )}
         {options.map((option) => (
           <OptionItem
             key={option.value}

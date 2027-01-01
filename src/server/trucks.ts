@@ -14,7 +14,7 @@ import {
 import { z } from "zod";
 
 import { db } from "@/db";
-import { truckCalls, trucks } from "@/db/schema";
+import { chalans, truckCalls, trucks } from "@/db/schema";
 import {
   AWAY_DAYS,
   getCallStatus,
@@ -116,15 +116,20 @@ export async function getTrucks(filters: TruckFilters) {
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(filters.page, pageCount);
 
-  const bestRating = sql`${trucks.rating} desc nulls last`;
+  const trips = sql`(select count(*) from ${chalans}
+    where ${chalans.truckId} = ${trucks.id} and ${chalans.status} = 'Success' and not ${chalans.isDraft})`;
+  const longestNotCalled = sql`${lastCall.calledAt} asc nulls first`;
   const orderBy = {
     newest: [],
     call: [
       sql`array_position(array['near', 'coming', 'good', 'unknown', 'skip'], ${callStatus})`,
       sql`case when ${callStatus} = 'coming' then ${lastCall.arrivesOn} end`,
-      bestRating,
+      sql`${trucks.rating} desc nulls last`,
+      longestNotCalled,
     ],
-    rating: [bestRating],
+    oldest: [longestNotCalled],
+    latest: [sql`${lastCall.calledAt} desc nulls last`],
+    trips: [sql`${trips} desc`],
   }[filters.sort];
 
   const rows = await db
