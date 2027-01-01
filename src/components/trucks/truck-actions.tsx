@@ -24,7 +24,7 @@ export function TruckActions({
   chalanId?: number;
   /** Set while choosing a truck for a new chalan of this client. */
   clientId?: number;
-  /** For lists, where the same buttons repeat for every truck. */
+  /** For lists, where the same buttons repeat for every truck. At the right on phones. */
   iconOnly?: boolean;
 }) {
   const chalanLabel = chalanId ? `Use for chalan #${chalanId}` : "Chalan";
@@ -33,7 +33,7 @@ export function TruckActions({
     <div
       className={cn(
         "relative z-10 flex gap-2 md:gap-1",
-        iconOnly ? "-ml-2.5 [&_svg:not([class*='size-'])]:size-5" : "max-md:*:flex-auto",
+        iconOnly ? "max-md:-mr-2 max-md:ml-auto md:-ml-2.5 [&_svg:not([class*='size-'])]:size-5" : "max-md:*:flex-auto",
       )}
     >
       <CallButtons

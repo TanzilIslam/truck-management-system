@@ -71,9 +71,7 @@ export function TruckList({
               <div className="md:space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <RowLink href={`/trucks/${truck.id}`}>{title}</RowLink>
-                  <span className="contents max-md:hidden">
-                    <Rating value={truck.rating} />
-                  </span>
+                  <Rating value={truck.rating} />
                   {!truck.isActive && <Badge variant="secondary">Inactive</Badge>}
                 </div>
                 <div className="hidden space-y-1 md:block">
@@ -86,7 +84,7 @@ export function TruckList({
                   )}
                 </div>
               </div>
-              <div className="space-y-1">
+              <div className="md:space-y-1">
                 {number && <p className="max-md:hidden">{number}</p>}
                 <p className="text-muted-foreground">{formatSpecs(truck)}</p>
                 {alsoFits && <p className="font-medium max-md:hidden">Also: {alsoFits}</p>}
@@ -104,7 +102,7 @@ export function TruckList({
             </div>
 
             {(alsoFits || truck.lastCall?.note) && (
-              <div className="col-span-2 space-y-1 text-sm md:hidden">
+              <div className="order-last col-span-2 space-y-1 pb-1.5 text-sm md:hidden">
                 {truck.lastCall?.note && (
                   <p className="text-muted-foreground">{truck.lastCall.note}</p>
                 )}
@@ -113,6 +111,7 @@ export function TruckList({
             )}
 
             <div className="flex items-center gap-1 max-md:col-span-2">
+              {number && <p className="min-w-0 truncate text-sm md:hidden">{number}</p>}
               <TruckActions
                 truck={truck}
                 target={target}
@@ -120,10 +119,6 @@ export function TruckList({
                 clientId={clientId}
                 iconOnly
               />
-              <span className="ml-auto flex min-w-0 items-center gap-3 text-sm md:hidden">
-                {number && <span className="min-w-0 truncate">{number}</span>}
-                <Rating value={truck.rating} />
-              </span>
               {/* On phones these are on the truck's own page. */}
               <div className="hidden md:flex">
                 <Button variant="ghost" size="icon" asChild>
