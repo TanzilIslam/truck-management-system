@@ -48,7 +48,7 @@ Setup values are described in `.env.example`. Migrations and `admin:set` run aga
 ## UI conventions
 
 - Design for the phone first: pages are meant to fit on one screen, with short rows and one-tap choices. The `md` breakpoint is 64rem, not Tailwind's default, and must match `src/hooks/use-mobile.ts`. Phone-only styles use `max-md:`.
-- Form fields have no separate label. The name shows inside the field, and on its border once filled in. Reuse `TextField`, `SearchSelect`, `SearchMultiSelect`, `QuickPick`, `MultiPick` and `PlacePicker` from `src/components/`.
+- Form fields have no separate label. The name shows inside the field, and on its border once filled in. Reuse `TextField`, `SearchSelect`, `SearchMultiSelect`, `QuickPick` and `PlacePicker` from `src/components/`.
 - In list rows the whole row is the tap target (`RowLink` / `RowButton`). The row must be `relative`, and other buttons in it need `relative z-10`.
 - `src/components/ui/` is shadcn with local changes, such as `CloseOnBack`, which makes Android's back button close popups. Don't overwrite these files with the shadcn CLI.
 - UI text and code comments are in short, plain English.

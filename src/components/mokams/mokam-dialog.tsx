@@ -4,8 +4,8 @@ import { useState, type ReactNode } from "react";
 
 import { AddressField } from "@/components/address-field";
 import { FormDialog } from "@/components/form-dialog";
-import { MultiPick } from "@/components/multi-pick";
 import { PlacePicker } from "@/components/place-picker";
+import { SearchMultiSelect } from "@/components/search-select";
 import { TextField } from "@/components/text-field";
 import type { FieldErrors } from "@/lib/form-schema";
 import { deleteMokam, saveMokam } from "@/server/mokam-actions";
@@ -39,12 +39,11 @@ function MokamFields({
         value={place}
         onChange={setPlace}
       />
-      <MultiPick
+      <SearchMultiSelect
         name="productIds"
         label="Products"
         options={products.map((p) => ({ value: p.id, label: p.productName }))}
-        selected={mokam?.productIds}
-        selectedFirst
+        defaultValue={mokam?.productIds}
         emptyText="Add products first, on the Products page."
       />
       <AddressField name="address" value={address} onChange={setAddress} />

@@ -29,6 +29,7 @@ function SelectBox({
   onOpenChange,
   search,
   onSearch,
+  emptyText = "Nothing found",
   children,
 }: {
   id: string;
@@ -41,6 +42,7 @@ function SelectBox({
   onOpenChange: (open: boolean) => void;
   search: string;
   onSearch: (search: string) => void;
+  emptyText?: string;
   children: ReactNode;
 }) {
   return (
@@ -85,7 +87,7 @@ function SelectBox({
                 onValueChange={onSearch}
               />
               <CommandList>
-                <CommandEmpty>Nothing found</CommandEmpty>
+                <CommandEmpty>{emptyText}</CommandEmpty>
                 <CommandGroup>{children}</CommandGroup>
               </CommandList>
             </Command>
@@ -208,11 +210,14 @@ export function SearchMultiSelect({
   label,
   options,
   defaultValue = [],
+  emptyText,
 }: {
   name: string;
   label: string;
   options: Option[];
   defaultValue?: readonly (string | number)[];
+  /** When there are no options at all. */
+  emptyText?: string;
 }) {
   const [values, setValues] = useState(defaultValue);
   const [open, setOpen] = useState(false);
@@ -241,6 +246,7 @@ export function SearchMultiSelect({
         }}
         search={search}
         onSearch={setSearch}
+        emptyText={options.length === 0 ? emptyText : undefined}
       >
         {options.map((option) => (
           <OptionItem

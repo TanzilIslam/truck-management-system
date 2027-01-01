@@ -87,7 +87,7 @@ export function TruckList({
               <div className="md:space-y-1">
                 {number && <p className="max-md:hidden">{number}</p>}
                 <p className="text-muted-foreground">{formatSpecs(truck)}</p>
-                {alsoFits && <p className="font-medium max-md:hidden">Also: {alsoFits}</p>}
+                {alsoFits && <p className="font-medium max-md:hidden">{alsoFits}</p>}
               </div>
             </div>
 
@@ -106,7 +106,7 @@ export function TruckList({
                 {truck.lastCall?.note && (
                   <p className="text-muted-foreground">{truck.lastCall.note}</p>
                 )}
-                {alsoFits && <p className="font-medium">Also: {alsoFits}</p>}
+                {alsoFits && <p className="font-medium">{alsoFits}</p>}
               </div>
             )}
 

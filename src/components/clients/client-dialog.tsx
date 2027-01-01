@@ -4,7 +4,6 @@ import { useState, type ReactNode } from "react";
 
 import { AddressField } from "@/components/address-field";
 import { FormDialog } from "@/components/form-dialog";
-import { MultiPick } from "@/components/multi-pick";
 import { SearchMultiSelect } from "@/components/search-select";
 import { TextField } from "@/components/text-field";
 import type { FieldErrors } from "@/lib/form-schema";
@@ -36,12 +35,11 @@ function ClientFields({
         options={DIVISIONS.map((d) => ({ value: d, label: d }))}
         defaultValue={client?.rotation}
       />
-      <MultiPick
+      <SearchMultiSelect
         name="mokamIds"
         label="Mokams"
         options={mokams.map((m) => ({ value: m.id, label: m.name ?? "Unnamed mokam" }))}
-        selected={client?.mokamIds}
-        selectedFirst
+        defaultValue={client?.mokamIds}
         emptyText="No mokams yet."
       />
       <AddressField name="clientAddress" value={address} onChange={setAddress} />
