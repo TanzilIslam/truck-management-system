@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDestination } from "@/lib/chalan-text";
 import { getCallTarget } from "@/lib/call-target";
-import { formatDay } from "@/lib/dates";
+import { formatDate, formatDay } from "@/lib/dates";
 import { formatPlace } from "@/lib/place";
 import { getChalansOf } from "@/server/chalans";
 import { getTruck, getTruckCalls } from "@/server/trucks";
@@ -87,6 +87,7 @@ export default async function TruckPage({ params }: PageProps<"/trucks/[id]">) {
         ),
       ],
       ["Special identity", truck.specialIdentity],
+      ["Added", formatDate(truck.createdAt)],
     ],
     [
       // The name is already the title of the page.
