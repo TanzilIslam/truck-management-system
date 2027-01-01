@@ -3,13 +3,14 @@
 import { randomUUID } from "node:crypto";
 
 import { del, put } from "@vercel/blob";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, lt, sql } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { z } from "zod";
 
 import { db } from "@/db";
 import { truckCalls, trucks } from "@/db/schema";
 import type { FieldErrors } from "@/lib/form-schema";
+import { MAX_PHOTO_BYTES, MAX_PHOTOS } from "@/lib/options";
 import { requireAdmin } from "@/lib/session";
 import { callSchema, truckSchema } from "@/lib/truck-schema";
 import { getTruckCalls } from "@/server/trucks";
@@ -116,7 +117,18 @@ const FILE_KEYS = {
 const kindSchema = z.enum(["image", "document"]);
 export type TruckFileKind = z.infer<typeof kindSchema>;
 
-const MAX_FILE_BYTES = 4 * 1024 * 1024;
+const FULL = `Only ${MAX_PHOTOS} are allowed. Delete one first.`;
+
+/** Looks at the first bytes, because the type a browser sends can be wrong. */
+function photoType(bytes: Buffer) {
+  if (bytes.toString("latin1", 0, 4) === "RIFF" && bytes.toString("latin1", 8, 12) === "WEBP") {
+    return { extension: "webp", contentType: "image/webp" };
+  }
+  if (bytes.toString("hex", 0, 3) === "ffd8ff") {
+    return { extension: "jpg", contentType: "image/jpeg" };
+  }
+  return null;
+}
 
 /** The database is already updated, so a leftover file is only logged. */
 async function deleteFiles(pathnames: string[]) {
@@ -128,7 +140,7 @@ async function deleteFiles(pathnames: string[]) {
   }
 }
 
-/** Uploads one JPEG (the browser converts photos first) and links it. */
+/** Uploads one WebP or JPEG (the browser converts photos first) and links it. */
 export async function addTruckFile(
   truckId: string,
   kind: TruckFileKind,
@@ -139,17 +151,20 @@ export async function addTruckFile(
   const column = FILE_COLUMNS[kindSchema.parse(kind)];
 
   const file = formData.get("file");
-  if (!(file instanceof File) || file.size === 0 || file.size > MAX_FILE_BYTES) {
+  if (!(file instanceof File) || file.size === 0 || file.size > MAX_PHOTO_BYTES) {
     return { error: "The photo is too large" };
   }
   const bytes = Buffer.from(await file.arrayBuffer());
-  if (bytes.toString("hex", 0, 3) !== "ffd8ff") {
-    return { error: "Only photos can be uploaded" };
-  }
+  const type = photoType(bytes);
+  if (!type) return { error: "Only photos can be uploaded" };
 
-  const pathname = `trucks/${id}/${kind}-${randomUUID()}.jpg`;
+  const [truck] = await db.select({ files: column }).from(trucks).where(eq(trucks.id, id));
+  if (!truck) return { error: "This truck no longer exists" };
+  if (truck.files.length >= MAX_PHOTOS) return { error: FULL };
+
+  const pathname = `trucks/${id}/${kind}-${randomUUID()}.${type.extension}`;
   try {
-    await put(pathname, bytes, { access: "private", contentType: "image/jpeg" });
+    await put(pathname, bytes, { access: "private", contentType: type.contentType });
   } catch (error) {
     console.error("Upload failed", error);
     return { error: "Could not upload the photo. Please try again." };
@@ -158,11 +173,12 @@ export async function addTruckFile(
   const updated = await db
     .update(trucks)
     .set({ [FILE_KEYS[kind]]: sql`array_append(${column}, ${pathname})` })
-    .where(eq(trucks.id, id))
+    // Counted again, as another phone may have added one during the upload.
+    .where(and(eq(trucks.id, id), lt(sql`cardinality(${column})`, MAX_PHOTOS)))
     .returning({ id: trucks.id });
   if (updated.length === 0) {
     await deleteFiles([pathname]);
-    return { error: "This truck no longer exists" };
+    return { error: FULL };
   }
   refresh();
   return { error: null };

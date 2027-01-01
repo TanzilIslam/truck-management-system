@@ -36,7 +36,7 @@ Setup values are described in `.env.example`. Migrations and `admin:set` run aga
 
 **Calling a driver** goes through `CallLogProvider` (`src/components/trucks/call-log.tsx`), mounted in the app layout. Use its buttons (`TruckPhone`, `TruckCallButton`, `CallButtons`) for truck phone numbers rather than a plain `tel:` link: they warn when a call would only disturb the driver, and open the log popup.
 
-**Photos** are shrunk to JPEG in the browser, uploaded one at a time through a server action to a private Blob store, and served by `/api/files/[...path]` after a session check. Trucks store Blob pathnames, not URLs. Render them with `unoptimized`, because the image optimizer has no session.
+**Photos** are shrunk in the browser to WebP of at most 1 MB (JPEG in Safari), limited to 4 truck photos and 4 documents per truck (`src/lib/options.ts`), uploaded one at a time through a server action to a private Blob store, and served by `/api/files/[...path]` after a session check. Trucks store Blob pathnames, not URLs. Render them with `unoptimized`, because the image optimizer has no session.
 
 **Data details**
 - `clients.mokamIds` and `mokams.productIds` are Postgres arrays without foreign keys, so deleting a mokam or product must also remove its id from them.

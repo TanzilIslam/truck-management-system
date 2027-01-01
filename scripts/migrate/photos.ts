@@ -67,9 +67,9 @@ async function shrink(bytes: Buffer, photo: Photo) {
       .rotate()
       .resize(2000, 2000, { fit: "inside", withoutEnlargement: true })
       .flatten({ background: "white" })
-      .jpeg({ quality: 85 })
+      .webp({ quality: 80 })
       .toBuffer();
-    return { body, extension: "jpg", contentType: "image/jpeg" };
+    return { body, extension: "webp", contentType: "image/webp" };
   } catch {
     const extension = /\.(\w{1,5})$/.exec(photo.path)?.[1].toLowerCase() ?? "bin";
     const contentType = photo.type ?? "application/octet-stream";
@@ -126,7 +126,7 @@ export async function copyPhotos(storage: Storage, photos: Photo[]) {
             put(target, body, { access: "private", contentType, allowOverwrite: true }),
           );
         }
-        if (!path.endsWith(".jpg")) keptAsIs.push(path);
+        if (!/\.(webp|jpg)$/.test(path)) keptAsIs.push(path);
         newPaths.set(photo, path);
       } catch (error) {
         failed.push(`${photo.path}: ${error instanceof Error ? error.message : error}`);

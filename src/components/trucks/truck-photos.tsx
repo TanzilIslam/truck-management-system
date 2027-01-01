@@ -7,6 +7,7 @@ import { toast } from "sonner";
 
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { Button } from "@/components/ui/button";
+import { MAX_PHOTOS } from "@/lib/options";
 import { shrinkPhoto } from "@/lib/shrink-photo";
 import { addTruckFile, removeTruckFile, type TruckFileKind } from "@/server/truck-actions";
 
@@ -23,18 +24,26 @@ export function TruckPhotos({
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [pending, startTransition] = useTransition();
+  // Trucks from the old system can have more than the limit.
+  const room = Math.max(0, MAX_PHOTOS - pathnames.length);
 
   function onChange(event: ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(event.target.files ?? []);
+    const chosen = Array.from(event.target.files ?? []);
     event.target.value = "";
-    if (files.length === 0) return;
+    if (chosen.length === 0) return;
+    const files = chosen.slice(0, room);
+    if (files.length < chosen.length) {
+      toast.error(`Only ${MAX_PHOTOS} are allowed, so ${chosen.length - files.length} not added`, {
+        duration: 6000,
+      });
+    }
 
     startTransition(async () => {
       let added = 0;
       for (const file of files) {
         try {
           const formData = new FormData();
-          formData.set("file", await shrinkPhoto(file), "photo.jpg");
+          formData.set("file", await shrinkPhoto(file), "photo");
           const { error } = await addTruckFile(truckId, kind, formData);
           if (error) toast.error(`${file.name}: ${error}`, { duration: 6000 });
           else added++;
@@ -49,7 +58,12 @@ export function TruckPhotos({
   return (
     <section className="space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-base font-medium">{title}</h2>
+        <h2 className="text-base font-medium">
+          {title}{" "}
+          <span className="text-sm font-normal text-muted-foreground">
+            {pathnames.length}/{MAX_PHOTOS}
+          </span>
+        </h2>
         <input
           ref={input}
           type="file"
@@ -63,7 +77,7 @@ export function TruckPhotos({
           variant="outline"
           size="sm"
           aria-label={pending ? undefined : `Add ${title.toLowerCase()}`}
-          disabled={pending}
+          disabled={pending || room === 0}
           onClick={() => input.current?.click()}
         >
           <ImagePlusIcon />
