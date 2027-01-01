@@ -7,7 +7,6 @@ import { toast } from "sonner";
 
 import { ChalanDriverPhone } from "@/components/chalans/chalan-driver-phone";
 import { FormFooter } from "@/components/form-footer";
-import { QuickPick } from "@/components/quick-pick";
 import { SearchSelect } from "@/components/search-select";
 import { TextField } from "@/components/text-field";
 import { formatSpecs, truckTitle } from "@/components/trucks/truck-summary";
@@ -123,15 +122,7 @@ export function ChalanForm({
               <SearchSelect name="clientId" label="Client" options={clients} defaultValue={chalan?.clientId ?? clientId} error={errors.clientId?.[0]} />
               <TextField name="date" label="Delivery date" type="date" errors={errors} value={date} onChange={(e) => setDate(e.target.value)} />
             </div>
-            <QuickPick
-              name="destination"
-              label="Destination"
-              showLabel
-              swipe
-              options={DIVISIONS}
-              defaultValue={chalan?.destination}
-              error={errors.destination?.[0]}
-            />
+            <SearchSelect name="destination" label="Destination" options={DIVISIONS.map((d) => ({ value: d, label: d }))} defaultValue={chalan?.destination} error={errors.destination?.[0]} />
             <div className={ROW}>
               <TextField name="destinationDetails" label="Destination details" errors={errors} defaultValue={chalan?.destinationDetails ?? ""} />
               <SearchSelect name="productId" label="Product" options={products} defaultValue={chalan?.productId} error={errors.productId?.[0]} />

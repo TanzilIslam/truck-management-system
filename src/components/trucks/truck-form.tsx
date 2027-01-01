@@ -7,10 +7,9 @@ import { toast } from "sonner";
 import { AddressField } from "@/components/address-field";
 import { ColorField } from "@/components/color-field";
 import { FormFooter } from "@/components/form-footer";
-import { MultiPick } from "@/components/multi-pick";
 import { PlacePicker } from "@/components/place-picker";
 import { QuickPick } from "@/components/quick-pick";
-import { SearchSelect } from "@/components/search-select";
+import { SearchMultiSelect, SearchSelect } from "@/components/search-select";
 import { TextField } from "@/components/text-field";
 import { RatingPicker } from "@/components/trucks/rating-picker";
 import { Card, CardContent } from "@/components/ui/card";
@@ -193,12 +192,7 @@ export function TruckForm({ truck }: { truck?: Truck }) {
               <SearchSelect name="truckSize" label="Size (feet)" unit="ft" options={SIZES} defaultValue={truck?.truckSize} error={errors.truckSize?.[0]} />
               <SearchSelect name="truckLoadCapacity" label="Capacity (ton)" unit="ton" options={TONS} defaultValue={truck?.truckLoadCapacity} error={errors.truckLoadCapacity?.[0]} />
             </div>
-            <MultiPick
-              name="truckRotation"
-              label="Rotation"
-              options={DIVISIONS.map(toOption)}
-              selected={truck?.truckRotation}
-            />
+            <SearchMultiSelect name="truckRotation" label="Rotation" options={DIVISIONS.map(toOption)} defaultValue={truck?.truckRotation} />
             <div className="grid grid-cols-3 gap-x-4 max-md:gap-x-3">
               <TextField name="truckModel" label="Model" errors={errors} defaultValue={truck?.truckModel ?? ""} />
               <ColorField name="truckColor" label="Body color" shortLabel="Body" defaultValue={truck?.truckColor ?? ""} />

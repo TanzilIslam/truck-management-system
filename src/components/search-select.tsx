@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDownIcon } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { BorderLabel } from "@/components/border-label";
 import { Button } from "@/components/ui/button";
@@ -16,76 +16,50 @@ import {
 import { Field, FieldError } from "@/components/ui/field";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
-/** A menu with a search field. */
-export function SearchSelect({
-  name,
+type Option = { value: string | number; label: string };
+
+/** The box, and the list with a search field that it opens. */
+function SelectBox({
+  id,
   label,
-  options,
-  defaultValue,
-  value: outerValue,
-  onChange,
-  unit,
-  emptyLabel = "Not set",
-  modal,
+  text,
+  numeric,
   error,
+  open,
+  onOpenChange,
+  search,
+  onSearch,
+  children,
 }: {
-  name: string;
+  id: string;
   label: string;
-  options: { value: string | number; label: string }[];
-  defaultValue?: string | number | null;
-  /** Only when the value is kept outside, together with `onChange`. */
-  value?: string;
-  onChange?: (value: string) => void;
-  /** For numbers, like "ft". A number that is not on the list can then be typed. */
-  unit?: string;
-  /** The choice that removes the value. */
-  emptyLabel?: string;
-  /** Needed inside a popup, or the list does not scroll. */
-  modal?: boolean;
+  /** What is chosen. */
+  text?: string;
+  numeric?: boolean;
   error?: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  search: string;
+  onSearch: (search: string) => void;
+  children: ReactNode;
 }) {
-  const [innerValue, setValue] = useState(String(defaultValue ?? ""));
-  const value = outerValue ?? innerValue;
-  const [open, setOpen] = useState(false);
-  const [search, setSearch] = useState("");
-  const selected =
-    options.find((option) => String(option.value) === value) ??
-    (unit && value ? { value, label: `${value} ${unit}` } : undefined);
-
-  const typed = unit && Number(search) > 0 ? String(Number(search)) : "";
-  const isNew = typed && !options.some((option) => String(option.value) === typed);
-
-  function choose(next: string) {
-    setValue(next);
-    setOpen(false);
-    setSearch("");
-    onChange?.(next);
-  }
-
   return (
     <Field data-invalid={!!error}>
-      <input type="hidden" name={name} value={value} />
       <div className="relative">
-        <Popover
-          modal={modal}
-          open={open}
-          onOpenChange={(next) => {
-            setOpen(next);
-            setSearch("");
-          }}
-        >
+        {/* Modal, or the list does not scroll inside a popup. */}
+        <Popover modal open={open} onOpenChange={onOpenChange}>
           <PopoverTrigger asChild>
             <Button
-              id={name}
+              id={id}
               type="button"
               variant="outline"
               role="combobox"
               aria-expanded={open}
               aria-invalid={!!error}
-              className="w-full min-w-0 justify-between border-input font-normal"
+              className="h-auto min-h-8 w-full min-w-0 justify-between border-input py-1 text-left font-normal whitespace-normal pointer-coarse:h-auto pointer-coarse:min-h-9"
             >
-              <span className={selected ? "truncate" : "text-muted-foreground"}>
-                {selected?.label ?? label}
+              <span className={text ? "line-clamp-3 min-w-0 break-words" : "whitespace-nowrap text-muted-foreground"}>
+                {text || label}
               </span>
               <ChevronDownIcon className="text-muted-foreground" />
             </Button>
@@ -106,41 +80,177 @@ export function SearchSelect({
             >
               <CommandInput
                 placeholder={`Search ${label.toLowerCase()}`}
-                inputMode={unit ? "decimal" : undefined}
+                inputMode={numeric ? "decimal" : undefined}
                 value={search}
-                onValueChange={setSearch}
+                onValueChange={onSearch}
               />
               <CommandList>
                 <CommandEmpty>Nothing found</CommandEmpty>
-                <CommandGroup>
-                  {selected && <CommandItem onSelect={() => choose("")}>{emptyLabel}</CommandItem>}
-                  {options.map((option) => (
-                    <CommandItem
-                      key={option.value}
-                      // Two clients can have the same name.
-                      value={String(option.value)}
-                      keywords={[option.label]}
-                      data-checked={String(option.value) === value}
-                      onSelect={() => choose(String(option.value))}
-                    >
-                      {option.label}
-                    </CommandItem>
-                  ))}
-                  {isNew && (
-                    <CommandItem value="typed" keywords={[search]} onSelect={() => choose(typed)}>
-                      Use {typed} {unit}
-                    </CommandItem>
-                  )}
-                </CommandGroup>
+                <CommandGroup>{children}</CommandGroup>
               </CommandList>
             </Command>
           </PopoverContent>
         </Popover>
-        <BorderLabel htmlFor={name} hidden={!selected}>
+        <BorderLabel htmlFor={id} hidden={!text}>
           {label}
         </BorderLabel>
       </div>
       {error && <FieldError>{error}</FieldError>}
     </Field>
+  );
+}
+
+function OptionItem({
+  option,
+  checked,
+  onSelect,
+}: {
+  option: Option;
+  checked: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <CommandItem
+      // Two clients can have the same name.
+      value={String(option.value)}
+      keywords={[option.label]}
+      data-checked={checked}
+      onSelect={onSelect}
+    >
+      {option.label}
+    </CommandItem>
+  );
+}
+
+/** A select box with a search field. */
+export function SearchSelect({
+  name,
+  label,
+  options,
+  defaultValue,
+  value: outerValue,
+  onChange,
+  unit,
+  emptyLabel = "Not set",
+  error,
+}: {
+  name: string;
+  label: string;
+  options: Option[];
+  defaultValue?: string | number | null;
+  /** Only when the value is kept outside, together with `onChange`. */
+  value?: string;
+  onChange?: (value: string) => void;
+  /** For numbers, like "ft". A number that is not on the list can then be typed. */
+  unit?: string;
+  /** The choice that removes the value. */
+  emptyLabel?: string;
+  error?: string;
+}) {
+  const [innerValue, setValue] = useState(String(defaultValue ?? ""));
+  const value = outerValue ?? innerValue;
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const selected =
+    options.find((option) => String(option.value) === value) ??
+    (unit && value ? { value, label: `${value} ${unit}` } : undefined);
+
+  const typed = unit && Number(search) > 0 ? String(Number(search)) : "";
+  const isNew = typed && !options.some((option) => String(option.value) === typed);
+
+  function changeOpen(next: boolean) {
+    setOpen(next);
+    setSearch("");
+  }
+
+  function choose(next: string) {
+    setValue(next);
+    changeOpen(false);
+    onChange?.(next);
+  }
+
+  return (
+    <>
+      <input type="hidden" name={name} value={value} />
+      <SelectBox
+        id={name}
+        label={label}
+        text={selected?.label}
+        numeric={!!unit}
+        error={error}
+        open={open}
+        onOpenChange={changeOpen}
+        search={search}
+        onSearch={setSearch}
+      >
+        {selected && <CommandItem onSelect={() => choose("")}>{emptyLabel}</CommandItem>}
+        {options.map((option) => (
+          <OptionItem
+            key={option.value}
+            option={option}
+            checked={String(option.value) === value}
+            onSelect={() => choose(String(option.value))}
+          />
+        ))}
+        {isNew && (
+          <CommandItem value="typed" keywords={[search]} onSelect={() => choose(typed)}>
+            Use {typed} {unit}
+          </CommandItem>
+        )}
+      </SelectBox>
+    </>
+  );
+}
+
+/** Like SearchSelect, but several can be chosen, so the list stays open. */
+export function SearchMultiSelect({
+  name,
+  label,
+  options,
+  defaultValue = [],
+}: {
+  name: string;
+  label: string;
+  options: Option[];
+  defaultValue?: readonly (string | number)[];
+}) {
+  const [values, setValues] = useState(defaultValue);
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  // In the order of the list, not the order of the taps.
+  const selected = options.filter((option) => values.includes(option.value));
+
+  function toggle({ value }: Option) {
+    setValues(values.includes(value) ? values.filter((v) => v !== value) : [...values, value]);
+    setSearch("");
+  }
+
+  return (
+    <>
+      {selected.map((option) => (
+        <input key={option.value} type="hidden" name={name} value={option.value} />
+      ))}
+      <SelectBox
+        id={name}
+        label={label}
+        text={selected.map((option) => option.label).join(", ")}
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next);
+          setSearch("");
+        }}
+        search={search}
+        onSearch={setSearch}
+      >
+        {options.map((option) => (
+          <OptionItem
+            key={option.value}
+            option={option}
+            checked={values.includes(option.value)}
+            onSelect={() => toggle(option)}
+          />
+        ))}
+      </SelectBox>
+    </>
   );
 }

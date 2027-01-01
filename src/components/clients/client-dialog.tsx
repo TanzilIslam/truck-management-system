@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import { AddressField } from "@/components/address-field";
 import { FormDialog } from "@/components/form-dialog";
 import { MultiPick } from "@/components/multi-pick";
+import { SearchMultiSelect } from "@/components/search-select";
 import { TextField } from "@/components/text-field";
 import type { FieldErrors } from "@/lib/form-schema";
 import { DIVISIONS } from "@/lib/geo";
@@ -29,11 +30,11 @@ function ClientFields({
         <TextField name="clientName" label="Client name" errors={errors} defaultValue={client?.clientName} />
         <TextField name="clientPhoneNumber" label="Phone" type="tel" errors={errors} defaultValue={client?.clientPhoneNumber ?? ""} />
       </div>
-      <MultiPick
+      <SearchMultiSelect
         name="rotation"
         label="Rotation"
         options={DIVISIONS.map((d) => ({ value: d, label: d }))}
-        selected={client?.rotation}
+        defaultValue={client?.rotation}
       />
       <MultiPick
         name="mokamIds"

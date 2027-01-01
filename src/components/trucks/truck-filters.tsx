@@ -8,7 +8,6 @@ import { useEffect, useOptimistic, useRef, useState, useTransition } from "react
 import { ChoiceButton } from "@/components/choice-button";
 import { FilterBar } from "@/components/filter-bar";
 import { SearchSelect } from "@/components/search-select";
-import { SwipeRow } from "@/components/swipe-row";
 import { LocationTabs } from "@/components/trucks/location-tabs";
 import { RatingStars } from "@/components/trucks/rating-picker";
 import { SavedSearches } from "@/components/trucks/saved-searches";
@@ -125,32 +124,9 @@ export function TruckFilterBar({
     </NativeSelect>
   );
 
-  // The filters on phones, one tap each. A second tap removes the filter.
-  // Documents, status and sort are only on wide screens, to keep the popup short.
-  const row = (
-    key: keyof TruckSearch,
-    label: string,
-    options: [string, string][],
-    showLabel = false,
-  ) => (
-    <SwipeRow label={label} showLabel={showLabel}>
-      {options.map(([value, text]) => {
-        const selected = String(values[key] ?? "") === value;
-        return (
-          <ChoiceButton
-            key={value}
-            className="min-w-9 grow px-2"
-            selected={selected}
-            onClick={() => applyFilter(key, selected ? "" : value)}
-          >
-            {text}
-          </ChoiceButton>
-        );
-      })}
-    </SwipeRow>
-  );
-
-  const searchSelect = (key: "size" | "ton", label: string, options: [string, string][]) => (
+  // The filters on phones. Documents, status and sort are only on wide screens,
+  // to keep the popup short.
+  const searchSelect = (key: "size" | "ton" | "rotation", label: string, options: [string, string][]) => (
     <SearchSelect
       name={key}
       label={label}
@@ -158,7 +134,6 @@ export function TruckFilterBar({
       value={String(values[key] ?? "")}
       onChange={(value) => applyFilter(key, value)}
       emptyLabel="Any"
-      modal
     />
   );
 
@@ -217,8 +192,22 @@ export function TruckFilterBar({
                 tonOptions.filter(([ton]) => Number(ton) >= 7 || ton === String(values.ton)),
               )}
             </div>
-            {row("rotation", "Rotation", rotationOptions, true)}
-            {row("type", "Type", typeOptions)}
+            <div className="grid grid-cols-2 gap-3">
+              {searchSelect("rotation", "Rotation", rotationOptions)}
+              <div role="group" aria-label="Type" className="flex items-center gap-2">
+                {/* A second tap removes the filter. */}
+                {TRUCK_TYPES.map((type) => (
+                  <ChoiceButton
+                    key={type}
+                    className="flex-auto px-1"
+                    selected={values.type === type}
+                    onClick={() => applyFilter("type", values.type === type ? "" : type)}
+                  >
+                    {type}
+                  </ChoiceButton>
+                ))}
+              </div>
+            </div>
           </div>
         }
         popupFooter={

@@ -1,40 +1,15 @@
-"use client";
-
-import { ChoiceButton } from "@/components/choice-button";
-import { SwipeRow } from "@/components/swipe-row";
+import { SearchSelect } from "@/components/search-select";
 import { HOME } from "@/lib/call-status";
 import { DIVISIONS, districtsOf } from "@/lib/geo";
 
 type Place = { division: string; district: string };
 
-function ChoiceRow({
-  label,
-  options,
-  value,
-  onChange,
-}: {
-  label: string;
-  options: readonly string[];
-  value: string;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <SwipeRow label={label}>
-      {options.map((option) => (
-        <ChoiceButton
-          key={option}
-          className="px-2"
-          selected={value === option}
-          onClick={() => onChange(value === option ? "" : option)}
-        >
-          {option}
-        </ChoiceButton>
-      ))}
-    </SwipeRow>
-  );
-}
+const toOption = (text: string) => ({ value: text, label: text });
 
-/** Division buttons, and the districts of the chosen division under them. */
+/**
+ * A division and a district. The district can be chosen first, and then also
+ * fills in its division.
+ */
 export function PlacePicker({
   divisionName,
   districtName,
@@ -47,31 +22,37 @@ export function PlacePicker({
   onChange: (value: Place) => void;
 }) {
   // Bhola first, because it is the most common.
-  const districts = [...districtsOf(value.division)].sort(
-    (a, b) => Number(b === HOME.district) - Number(a === HOME.district),
-  );
+  const districts = (value.division ? [...districtsOf(value.division)] : DIVISIONS.flatMap(districtsOf))
+    .sort((a, b) => a.localeCompare(b))
+    .sort((a, b) => Number(b === HOME.district) - Number(a === HOME.district));
   // Keeps a saved district that is not on the list.
   if (value.district && !districts.includes(value.district)) districts.unshift(value.district);
 
   return (
-    <div className="space-y-2">
-      <input type="hidden" name={divisionName} value={value.division} />
-      <input type="hidden" name={districtName} value={value.district} />
-      <ChoiceRow
+    <div className="grid grid-cols-2 gap-x-4 max-md:gap-x-3">
+      <SearchSelect
+        name={divisionName}
         label="Division"
-        options={DIVISIONS}
+        options={DIVISIONS.map(toOption)}
         value={value.division}
-        onChange={(division) => onChange({ division, district: "" })}
+        onChange={(division) => {
+          if (division !== value.division) onChange({ division, district: "" });
+        }}
       />
-      {districts.length > 0 && (
-        <ChoiceRow
-          key={value.division}
-          label="District"
-          options={districts}
-          value={value.district}
-          onChange={(district) => onChange({ ...value, district })}
-        />
-      )}
+      <SearchSelect
+        name={districtName}
+        label="District"
+        options={districts.map(toOption)}
+        value={value.district}
+        onChange={(district) =>
+          onChange({
+            division:
+              DIVISIONS.find((division) => districtsOf(division).includes(district)) ??
+              value.division,
+            district,
+          })
+        }
+      />
     </div>
   );
 }
