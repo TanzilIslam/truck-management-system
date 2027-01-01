@@ -85,9 +85,10 @@ export function TruckPhotos({
         </Button>
       </div>
       {pathnames.length > 0 && (
-        <ul className="grid grid-cols-3 gap-2 md:grid-cols-6">
+        // One row to swipe, up to the edge of the card.
+        <ul className="-mx-(--card-spacing) flex gap-2 overflow-x-auto px-(--card-spacing) max-md:[scrollbar-width:none]">
           {pathnames.map((pathname, i) => (
-            <li key={pathname} className="relative aspect-square overflow-hidden rounded-lg border bg-muted">
+            <li key={pathname} className="relative size-28 flex-none overflow-hidden rounded-lg border bg-muted md:size-36">
               <a href={`/api/files/${pathname}`} target="_blank" rel="noreferrer">
                 {/* The image optimizer has no login session, so it can't load private files. */}
                 <Image
