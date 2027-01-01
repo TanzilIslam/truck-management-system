@@ -23,7 +23,7 @@ export function ArrivalPicker({
   value: string;
   onChange: (day: string) => void;
 }) {
-  const [fromCalendar, setFromCalendar] = useState(false);
+  const [fromCalendar, setFromCalendar] = useState(value > dayFromNow(QUICK_DAYS.length - 1));
   const input = useRef<HTMLInputElement>(null);
 
   function openCalendar() {

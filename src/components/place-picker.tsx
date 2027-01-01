@@ -15,14 +15,18 @@ export function PlacePicker({
   districtName,
   value,
   onChange,
+  awayOnly,
 }: {
   divisionName: string;
   districtName: string;
   value: Place;
   onChange: (value: Place) => void;
+  /** Leaves out Bhola. */
+  awayOnly?: boolean;
 }) {
   // Bhola first, because it is the most common.
   const districts = (value.division ? [...districtsOf(value.division)] : DIVISIONS.flatMap(districtsOf))
+    .filter((district) => !awayOnly || district !== HOME.district)
     .sort((a, b) => a.localeCompare(b))
     .sort((a, b) => Number(b === HOME.district) - Number(a === HOME.district));
   // Keeps a saved district that is not on the list.

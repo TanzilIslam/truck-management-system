@@ -1,5 +1,6 @@
 "use client";
 
+import { SegmentedTabs } from "@/components/segmented-tabs";
 import { LOCATION_FILTERS, LOCATION_LABELS, type LocationFilter } from "@/lib/call-status";
 import { cn } from "@/lib/utils";
 
@@ -14,28 +15,20 @@ export function LocationTabs({
   onChange: (value: LocationFilter) => void;
 }) {
   return (
-    <div
-      role="group"
-      aria-label="Location"
-      className="flex rounded-lg bg-muted p-0.5 text-xs md:max-w-lg"
-    >
-      {LOCATION_FILTERS.map((location) => (
-        <button
-          key={location}
-          type="button"
-          aria-pressed={location === value}
-          onClick={() => onChange(location)}
-          className={cn(
-            "flex-auto rounded-md px-1 py-2 whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-            location === value && "bg-background font-medium shadow-sm",
-          )}
-        >
+    <SegmentedTabs
+      label="Location"
+      className="md:max-w-lg"
+      value={value}
+      onChange={onChange}
+      options={LOCATION_FILTERS.map((location) => [
+        location,
+        <>
           {LOCATION_LABELS[location]}{" "}
           <span className={cn("tabular-nums", location !== value && "text-muted-foreground")}>
             {counts[location].toLocaleString("en")}
           </span>
-        </button>
-      ))}
-    </div>
+        </>,
+      ])}
+    />
   );
 }

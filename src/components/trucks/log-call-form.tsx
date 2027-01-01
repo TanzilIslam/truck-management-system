@@ -1,13 +1,16 @@
 "use client";
 
+import { NotebookPenIcon } from "lucide-react";
 import { useState, useTransition, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { PlacePicker } from "@/components/place-picker";
 import { QuickPick } from "@/components/quick-pick";
 import { SaveButton } from "@/components/save-button";
+import { SegmentedTabs } from "@/components/segmented-tabs";
 import { ArrivalPicker } from "@/components/trucks/arrival-picker";
 import { CallTimePicker } from "@/components/trucks/call-time-picker";
+import { Button } from "@/components/ui/button";
 import {
   DialogContent,
   DialogFooter,
@@ -18,7 +21,12 @@ import { FieldError, FieldGroup } from "@/components/ui/field";
 import { HOME, LOCATION_LABELS } from "@/lib/call-status";
 import { logCall } from "@/server/truck-actions";
 
-const NO_PLACE = { division: "", district: "" };
+/** Where the truck is. Each one shows only what is needed for it. */
+const PLACES = [
+  ["wait", "Outside"],
+  ["coming", "Coming"],
+  ["in", "In Bhola"],
+] as const;
 
 /** The content of a dialog. */
 export function LogCallForm({
@@ -34,17 +42,20 @@ export function LogCallForm({
   onDone: () => void;
   onCloseAutoFocus: (event: Event) => void;
 }) {
-  const [place, setPlace] = useState(NO_PLACE);
+  const [tab, setTab] = useState<(typeof PLACES)[number][0]>("wait");
+  const [place, setPlace] = useState({ division: "", district: "" });
   const [arrivesOn, setArrivesOn] = useState("");
+  const [hasNote, setHasNote] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
-  const isHome = place.district === HOME.district;
-
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (tab === "coming" && !arrivesOn) {
+      setError("Choose the day it is coming");
+      return;
+    }
     const formData = new FormData(event.currentTarget);
-    const tab = LOCATION_LABELS[isHome ? "in" : arrivesOn ? "coming" : "wait"];
     startTransition(async () => {
       try {
         const result = await logCall(truckId, formData);
@@ -52,7 +63,7 @@ export function LogCallForm({
           setError(result.error);
           return;
         }
-        toast.success(`Call saved. The truck is now under "${tab}".`);
+        toast.success(`Call saved. The truck is now under "${LOCATION_LABELS[tab]}".`);
         onDone();
       } catch {
         setError("Could not save the call. Please try again.");
@@ -67,31 +78,64 @@ export function LogCallForm({
       </DialogHeader>
       <form onSubmit={onSubmit}>
         <FieldGroup>
-          <PlacePicker
-            divisionName="division"
-            districtName="district"
-            value={place}
-            onChange={setPlace}
+          <SegmentedTabs
+            label="Where is the truck"
+            className="*:flex-1"
+            value={tab}
+            options={PLACES}
+            onChange={(next) => {
+              setTab(next);
+              setError(null);
+            }}
           />
-          {!isHome && (
-            <div className="flex items-center gap-2">
-              <span aria-hidden className="text-sm text-muted-foreground">
-                Coming
-              </span>
-              <div className="min-w-0 flex-1">
-                <ArrivalPicker value={arrivesOn} onChange={setArrivesOn} />
-              </div>
-            </div>
+          {tab === "coming" && (
+            <ArrivalPicker
+              value={arrivesOn}
+              onChange={(day) => {
+                setArrivesOn(day);
+                setError(null);
+              }}
+            />
           )}
-          <QuickPick
-            name="note"
-            label="Note"
-            options={["Not answered", "Free tomorrow"]}
-            other={{ maxLength: 500 }}
-          />
+          {tab === "in" ? (
+            <>
+              <input type="hidden" name="division" value={HOME.division} />
+              <input type="hidden" name="district" value={HOME.district} />
+            </>
+          ) : (
+            <PlacePicker
+              awayOnly
+              divisionName="division"
+              districtName="district"
+              value={place}
+              onChange={setPlace}
+            />
+          )}
+          {hasNote && (
+            <QuickPick
+              name="note"
+              label="Note"
+              options={["Not answered", "Free tomorrow"]}
+              other={{ maxLength: 500 }}
+            />
+          )}
           {error && <FieldError>{error}</FieldError>}
           <DialogFooter className="flex-row items-center justify-between sm:justify-between">
-            <CallTimePicker calledAt={calledAt} />
+            <div className="flex gap-2">
+              <CallTimePicker calledAt={calledAt} />
+              {!hasNote && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon-sm"
+                  aria-label="Add a note"
+                  title="Add a note"
+                  onClick={() => setHasNote(true)}
+                >
+                  <NotebookPenIcon />
+                </Button>
+              )}
+            </div>
             <SaveButton label="Save" pending={pending} />
           </DialogFooter>
         </FieldGroup>
